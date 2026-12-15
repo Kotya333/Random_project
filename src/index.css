@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: #0b1026;
+  color: #fff;
+  font-family: var(--font-sans);
+  overscroll-behavior-y: none;
+}
+
+input[type="date"] {
+  color-scheme: dark;
+}
+
+/* iOS: убираем зум при фокусе на полях (шрифт >= 16px уже задан) */
+input, textarea, select {
+  font-size: 16px;
+}
