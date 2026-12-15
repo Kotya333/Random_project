@@ -1,100 +1,136 @@
-import type { Task } from './types'
+import type { EventRow, ProblemRow } from "./types";
 
-export function dayKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
+/** Дни подряд, в которые решена хотя бы одна задача (сегодня или со вчера). */
+export function calcStreak(solvedDates: string[]): number {
+  const days = new Set(solvedDates);
+  if (days.size === 0) return 0;
 
-export function todayKey(): string {
-  return dayKey(new Date())
-}
+  const dayMs = 86_400_000;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
-/** Стрик: подряд идущие дни с ≥1 решённой задачей (сегодня может быть пустым — не ломает стрик). */
-export function calcStreak(tasks: Task[]): number {
-  const days = new Set(tasks.map((t) => t.solved_at.slice(0, 10)))
-  let streak = 0
-  const d = new Date()
-  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1) // сегодня ещё пусто — смотрим со вчера
-  while (days.has(dayKey(d))) {
-    streak++
-    d.setDate(d.getDate() - 1)
+  const key = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+  // Стрик живёт, если была активность сегодня или вчера.
+  let cursor = new Date(today);
+  if (!days.has(key(cursor))) {
+    cursor = new Date(today.getTime() - dayMs);
+    if (!days.has(key(cursor))) return 0;
   }
-  return streak
+
+  let streak = 0;
+  while (days.has(key(cursor))) {
+    streak += 1;
+    cursor = new Date(cursor.getTime() - dayMs);
+  }
+  return streak;
 }
 
-/** Тепловая карта: последние `weeks` недель, по дням (пн–вс). */
-export function heatmap(tasks: Task[], weeks = 14): { days: { date: string; count: number }[][]; total: number } {
-  const counts = new Map<string, number>()
-  for (const t of tasks) {
-    const k = t.solved_at.slice(0, 10)
-    counts.set(k, (counts.get(k) || 0) + 1)
+export function solvedThisWeek(problems: ProblemRow[]): number {
+  const weekAgo = new Date();
+  weekAgo.setHours(0, 0, 0, 0);
+  weekAgo.setDate(weekAgo.getDate() - 6);
+  return problems.filter((p) => new Date(p.solved_at + "T00:00:00") >= weekAgo).length;
+}
+
+/** Распределение по рейтингам: ведро на каждые 100 от 800 до 3500 + «без рейтинга». */
+export function ratingDistribution(problems: ProblemRow[]): { label: string; count: number }[] {
+  const buckets = new Map<number, number>();
+  for (let r = 800; r <= 3500; r += 100) buckets.set(r, 0);
+  let unrated = 0;
+  for (const p of problems) {
+    if (p.rating && buckets.has(p.rating)) buckets.set(p.rating, buckets.get(p.rating)! + 1);
+    else unrated += 1;
   }
-  const now = new Date()
-  // понедельник текущей недели
-  const dow = (now.getDay() + 6) % 7
-  const monday = new Date(now)
-  monday.setDate(now.getDate() - dow - (weeks - 1) * 7)
-  const columns: { date: string; count: number }[][] = []
-  for (let w = 0; w < weeks; w++) {
-    const col: { date: string; count: number }[] = []
-    for (let d = 0; d < 7; d++) {
-      const date = new Date(monday)
-      date.setDate(monday.getDate() + w * 7 + d)
-      const k = dayKey(date)
-      col.push({ date: k, count: counts.get(k) || 0 })
+  const out = [...buckets.entries()].map(([r, count]) => ({ label: String(r), count }));
+  if (unrated > 0) out.push({ label: "—", count: unrated });
+  return out;
+}
+
+export function tagTop(problems: ProblemRow[], limit = 8): { tag: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const p of problems) {
+    for (const t of p.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit);
+}
+
+/** Сколько задач решено в каждом из последних `weeks` недель (по понедельникам). */
+export function weeklyActivity(
+  problems: ProblemRow[],
+  weeks = 12
+): { label: string; count: number }[] {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+
+  const buckets: { start: Date; count: number }[] = [];
+  for (let i = weeks - 1; i >= 0; i--) {
+    const start = new Date(monday);
+    start.setDate(monday.getDate() - i * 7);
+    buckets.push({ start, count: 0 });
+  }
+
+  for (const p of problems) {
+    const d = new Date(p.solved_at + "T00:00:00");
+    for (const b of buckets) {
+      const end = new Date(b.start);
+      end.setDate(b.start.getDate() + 7);
+      if (d >= b.start && d < end) {
+        b.count++;
+        break;
+      }
     }
-    columns.push(col)
   }
-  return { days: columns, total: tasks.length }
-}
 
-/** Распределение по рейтингам CF: бакеты 800–3500 шагом 300. */
-export function ratingBuckets(tasks: Task[]): { label: string; count: number }[] {
-  const buckets = [
-    { min: 800, max: 1100, label: '800–1100' },
-    { min: 1100, max: 1400, label: '1100–1400' },
-    { min: 1400, max: 1700, label: '1400–1700' },
-    { min: 1700, max: 2000, label: '1700–2000' },
-    { min: 2000, max: 2300, label: '2000–2300' },
-    { min: 2300, max: 2600, label: '2300–2600' },
-    { min: 2600, max: 2900, label: '2600–2900' },
-    { min: 2900, max: 3501, label: '2900+' },
-  ]
   return buckets.map((b) => ({
-    label: b.label,
-    count: tasks.filter((t) => t.rating != null && t.rating >= b.min && t.rating < b.max).length,
-  }))
+    label: b.start.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }),
+    count: b.count,
+  }));
 }
 
-export function tagFrequency(tasks: Task[]): { tag: string; count: number }[] {
-  const m = new Map<string, number>()
-  for (const t of tasks) for (const tag of t.tags) m.set(tag, (m.get(tag) || 0) + 1)
-  return [...m.entries()].map(([tag, count]) => ({ tag, count })).sort((a, b) => b.count - a.count)
+export function verdictSplit(problems: ProblemRow[]): { verdict: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const p of problems) counts.set(p.verdict, (counts.get(p.verdict) ?? 0) + 1);
+  return [...counts.entries()]
+    .map(([verdict, count]) => ({ verdict, count }))
+    .sort((a, b) => b.count - a.count);
 }
 
-export function solvedThisWeek(tasks: Task[]): number {
-  const now = new Date()
-  const dow = (now.getDay() + 6) % 7
-  const monday = new Date(now)
-  monday.setDate(now.getDate() - dow)
-  monday.setHours(0, 0, 0, 0)
-  return tasks.filter((t) => new Date(t.solved_at) >= monday).length
+export function averageRating(problems: ProblemRow[]): number | null {
+  const rated = problems.filter((p): p is ProblemRow & { rating: number } => p.rating != null);
+  if (rated.length === 0) return null;
+  return Math.round(rated.reduce((s, p) => s + p.rating, 0) / rated.length);
 }
 
-export function avgRating(tasks: Task[]): number | null {
-  const rs = tasks.map((t) => t.rating).filter((r): r is number => r != null)
-  if (!rs.length) return null
-  return Math.round(rs.reduce((a, b) => a + b, 0) / rs.length)
+export function maxRatingOf(problems: ProblemRow[]): number | null {
+  const ratings = problems.map((p) => p.rating).filter((r): r is number => r != null);
+  return ratings.length ? Math.max(...ratings) : null;
 }
 
-export function daysUntil(iso: string | null): number | null {
-  if (!iso) return null
-  const target = new Date(iso + 'T00:00:00')
-  const now = new Date()
-  now.setHours(0, 0, 0, 0)
-  return Math.round((target.getTime() - now.getTime()) / 86400000)
+/** Идёт ли сейчас активный 5-часовой тур. */
+export function activeTour(events: EventRow[]): EventRow | null {
+  const now = Date.now();
+  return (
+    events.find(
+      (e) =>
+        e.is_active &&
+        e.kind === "vsh5" &&
+        (!e.ends_at || new Date(e.ends_at).getTime() > now)
+    ) ?? null
+  );
 }
 
-export function fmtDate(iso: string): string {
-  const d = new Date(iso + (iso.length === 10 ? 'T00:00:00' : ''))
-  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })
+export function formatTimeLeft(endsAt: string): string {
+  const ms = new Date(endsAt).getTime() - Date.now();
+  if (ms <= 0) return "0:00:00";
+  const h = Math.floor(ms / 3_600_000);
+  const m = Math.floor((ms % 3_600_000) / 60_000);
+  const s = Math.floor((ms % 60_000) / 1000);
+  return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }

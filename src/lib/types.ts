@@ -1,64 +1,73 @@
-export type Source = 'cf' | 'olympiad' | 'contest' | 'team' | 'demo' | 'other'
+export type Verdict =
+  | "OK"
+  | "PARTIAL"
+  | "WA"
+  | "TLE"
+  | "MLE"
+  | "RE"
+  | "CE"
+  | "FAIL";
 
-export type Verdict = 'OK' | 'WA' | 'TLE' | 'MLE' | 'RE' | 'CE' | '—'
+export type ProblemRow = {
+  id: string;
+  user_id: string;
+  source: "codeforces" | "manual";
+  contest_id: number | null;
+  problem_index: string | null;
+  name: string;
+  rating: number | null;
+  tags: string[];
+  verdict: string;
+  url: string | null;
+  solved_at: string;
+  note: string | null;
+  created_at: string;
+};
 
-export interface Profile {
-  id: string
-  nickname: string
-  cf_handle: string | null
-  goal_date: string | null // ISO date, e.g. ВсОШ финал
-  weekly_goal: number
-  created_at: string
-}
+export type EventKind = "tour" | "demke" | "olympiad" | "team" | "vsh5";
 
-export interface Task {
-  id: string
-  user_id: string
-  title: string
-  source: Source
-  cf_url: string | null
-  cf_contest_id: number | null
-  cf_index: string | null
-  rating: number | null
-  tags: string[]
-  verdict: Verdict
-  solved_at: string // ISO date
-  notes: string
-  created_at: string
-}
+export type EventRow = {
+  id: string;
+  user_id: string;
+  kind: EventKind;
+  title: string;
+  date: string;
+  duration_min: number | null;
+  place: string | null;
+  score: number | null;
+  max_score: number | null;
+  rating_delta: number | null;
+  url: string | null;
+  note: string | null;
+  is_active: boolean;
+  started_at: string | null;
+  ends_at: string | null;
+  created_at: string;
+};
 
-export interface Contest {
-  id: string
-  user_id: string
-  title: string
-  contest_type: Source
-  date: string
-  score: number | null
-  place: number | null
-  notes: string
-  created_at: string
-}
+export type ProfileRow = {
+  id: string;
+  nickname: string;
+  cf_handle: string | null;
+  goal: number;
+  created_at: string;
+};
 
-export const SOURCE_LABEL: Record<Source, string> = {
-  cf: 'Codeforces',
-  olympiad: 'Олимпиада',
-  contest: 'Контест',
-  team: 'Командная',
-  demo: 'Демо-тур',
-  other: 'Другое',
-}
+export const EVENT_KIND_LABELS: Record<EventKind, string> = {
+  tour: "Тур",
+  demke: "Демка",
+  olympiad: "Олимпиада",
+  team: "Командная",
+  vsh5: "ВсОШ · 5 ч",
+};
 
-export const SOURCE_COLOR: Record<Source, string> = {
-  cf: 'bg-sky-500/20 text-sky-300 border-sky-400/30',
-  olympiad: 'bg-violet-500/20 text-violet-300 border-violet-400/30',
-  contest: 'bg-amber-500/20 text-amber-300 border-amber-400/30',
-  team: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
-  demo: 'bg-pink-500/20 text-pink-300 border-pink-400/30',
-  other: 'bg-white/10 text-white/70 border-white/20',
-}
-
-export const COMMON_TAGS = [
-  'dp', 'graphs', 'trees', 'greedy', 'math', 'strings', 'ad-hoc',
-  'binary-search', 'two-pointers', 'implementation', 'data-structures',
-  'geometry', 'combinatorics', 'bitwise', 'sorting', 'dfs', 'bfs',
-]
+export const VERDICTS: Verdict[] = [
+  "OK",
+  "PARTIAL",
+  "WA",
+  "TLE",
+  "MLE",
+  "RE",
+  "CE",
+  "FAIL",
+];
