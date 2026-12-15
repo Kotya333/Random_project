@@ -78,7 +78,7 @@ interface Store {
   tasks: Task[]
   contests: Contest[]
   demoMode: boolean
-  signUp: (email: string, password: string, nickname: string) => Promise<void>
+  signUp: (email: string, password: string, nickname: string) => Promise<'signed-in' | 'confirm-email'>
   signIn: (email: string, password: string) => Promise<void>
   signOut: () => Promise<void>
   updateProfile: (patch: Partial<Profile>) => Promise<void>
@@ -103,12 +103,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const loadAll = useCallback(async (u: User) => {
     if (!supabase) return
-    const { data: p } = await supabase.from('profiles').select('*').eq('id', u.id).single()
-    if (p) setProfile(p as Profile)
-    const { data: t } = await supabase.from('tasks').select('*').eq('user_id', u.id).order('solved_at', { ascending: false })
-    setTasks((t || []) as Task[])
-    const { data: c } = await supabase.from('contests').select('*').eq('user_id', u.id).order('date', { ascending: false })
-    setContests((c || []) as Contest[])
+    const { data: p, error: profileError } = await supabase.from('profiles').select('*').eq('id', u.id).maybeSingle()
+    if (profileError) throw new Error('Не удалось загрузить профиль. Проверьте настройки доступа Supabase.')
+    let current = p as Profile | null
+    if (!current) {
+      // Восстановление аккаунтов, зарегистрированных до добавления триггера.
+      const nickname = (typeof u.user_metadata?.nickname === 'string' && u.user_metadata.nickname.trim()) || u.email?.split('@')[0] || 'олимпиадник'
+      const { error } = await supabase.from('profiles').upsert({ id: u.id, nickname }, { onConflict: 'id', ignoreDuplicates: true })
+      if (error) throw new Error('Не удалось создать профиль. Выполните миграцию 002 в Supabase.')
+      const result = await supabase.from('profiles').select('*').eq('id', u.id).single()
+      if (result.error) throw new Error('Не удалось загрузить профиль.')
+      current = result.data as Profile
+    }
+    const [taskResult, contestResult] = await Promise.all([
+      supabase.from('tasks').select('*').eq('user_id', u.id).order('solved_at', { ascending: false }),
+      supabase.from('contests').select('*').eq('user_id', u.id).order('date', { ascending: false }),
+    ])
+    if (taskResult.error || contestResult.error) throw new Error('Не удалось загрузить дневник. Проверьте права доступа Supabase.')
+    setProfile(current)
+    setTasks((taskResult.data || []) as Task[])
+    setContests((contestResult.data || []) as Contest[])
   }, [])
 
   const loadLocalUser = useCallback((email: string) => {
@@ -126,19 +140,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setReady(true)
       return
     }
-    supabase.auth.getSession().then(async ({ data }) => {
-      const u = data.session?.user ?? null
+    let cancelled = false
+    const restore = async (u: User | null) => {
+      if (cancelled) return
       setUser(u)
-      if (u) await loadAll(u)
-      setReady(true)
+      if (!u) { setProfile(null); setTasks([]); setContests([]); setReady(true); return }
+      try { await loadAll(u) } catch (error) { console.error('Ошибка загрузки дневника:', error) }
+      finally { if (!cancelled) setReady(true) }
+    }
+    supabase.auth.getSession().then(({ data }) => { void restore(data.session?.user ?? null) })
+    // Не вызываем Supabase внутри callback: auth удерживает блокировку до его завершения.
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setTimeout(() => { void restore(session?.user ?? null) }, 0)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      const u = session?.user ?? null
-      setUser(u)
-      if (u) await loadAll(u)
-      else { setProfile(null); setTasks([]); setContests([]) }
-    })
-    return () => sub.subscription.unsubscribe()
+    return () => { cancelled = true; sub.subscription.unsubscribe() }
   }, [loadAll, loadLocalUser, localUser])
 
   const persistLocal = useCallback((next: { profile: Profile; tasks: Task[]; contests: Contest[] }) => {
@@ -161,17 +176,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('olymp-diary-local-user', email)
       setLocalUser(email)
       setProfile(p); setTasks(t); setContests(c)
-      return
+      return 'signed-in' as const
     }
-    const { data, error } = await supabase.auth.signUp({ email, password })
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { nickname } } })
     if (error) throw new Error(error.message)
-    const u = data.user
-    if (!u) throw new Error('Не удалось создать аккаунт. Проверь email и подтверди его, если требуется.')
-    const p: Profile = { id: u.id, nickname, cf_handle: null, goal_date: null, weekly_goal: 10, created_at: new Date().toISOString() }
-    const { error: perr } = await supabase.from('profiles').insert(p)
-    if (perr) throw new Error(perr.message)
-    setProfile(p)
-  }, [])
+    if (!data.user) throw new Error('Не удалось создать аккаунт. Попробуйте ещё раз.')
+    if (!data.session) return 'confirm-email' as const
+    await loadAll(data.user)
+    return 'signed-in' as const
+  }, [loadAll])
 
   const signIn = useCallback(async (email: string, password: string) => {
     if (!supabase) {

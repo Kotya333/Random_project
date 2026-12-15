@@ -1,5 +1,6 @@
+import { Card as GlassCard } from '@/components/Card'
 import { useState } from 'react'
-import { GlassButton, GlassCard, GlassSlideToConfirm } from '@/components/liquid-glass'
+import { GlassButton, GlassSlideToConfirm } from '@/components/liquid-glass'
 import { useStore } from '@/lib/store'
 import { Share, Check } from 'lucide-react'
 

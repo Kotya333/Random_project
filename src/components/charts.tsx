@@ -6,9 +6,9 @@ export function Heatmap({ data }: { data: { days: { date: string; count: number 
   const color = (c: number) => {
     if (c === 0) return 'rgba(255,255,255,0.08)'
     const t = c / max
-    if (t < 0.34) return 'rgba(52,211,153,0.35)'
-    if (t < 0.67) return 'rgba(52,211,153,0.65)'
-    return 'rgba(52,211,153,1)'
+    if (t < 0.34) return 'rgba(195,7,63,0.35)'
+    if (t < 0.67) return 'rgba(195,7,63,0.65)'
+    return 'rgba(195,7,63,1)'
   }
   return (
     <div className="overflow-x-auto pb-1">
@@ -70,16 +70,16 @@ export function RatingChart({ points }: { points: { rating: number; time: number
       <svg viewBox="0 0 320 120" className="w-full" onMouseLeave={() => setHover(null)}>
         <defs>
           <linearGradient id="rc-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+            <stop offset="0%" stopColor="#e7789a" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#e7789a" stopOpacity="0" />
           </linearGradient>
         </defs>
         <path d={area} fill="url(#rc-fill)" />
-        <path d={path} fill="none" stroke="#38bdf8" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={path} fill="none" stroke="#e7789a" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
         {dots.map((d, i) => (
           <circle
             key={i} cx={d.x} cy={d.y} r={hover === i ? 5 : 3}
-            fill="#0b1026" stroke="#38bdf8" strokeWidth="2"
+            fill="#1a1a1d" stroke="#e7789a" strokeWidth="2"
             onMouseEnter={() => setHover(i)} className="cursor-pointer"
           />
         ))}
@@ -93,7 +93,7 @@ export function RatingChart({ points }: { points: { rating: number; time: number
 }
 
 /* ---------- Столбцы распределения ---------- */
-export function Bars({ data, color = '#a78bfa' }: { data: { label: string; count: number }[]; color?: string }) {
+export function Bars({ data, color = '#c3073f' }: { data: { label: string; count: number }[]; color?: string }) {
   const max = Math.max(1, ...data.map((d) => d.count))
   return (
     <div className="flex items-end gap-1.5" style={{ height: 110 }}>
@@ -139,7 +139,7 @@ export function ProgressRing({ value, max, size = 92, label, sub }: { value: num
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="7" />
         <circle
-          cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#34d399" strokeWidth="7"
+          cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#c3073f" strokeWidth="7"
           strokeDasharray={c} strokeDashoffset={c * (1 - pct)} strokeLinecap="round"
           style={{ transition: 'stroke-dashoffset 0.6s ease' }}
         />

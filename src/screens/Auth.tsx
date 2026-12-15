@@ -1,7 +1,6 @@
-import { useState } from 'react'
-import { GlassButton, GlassCard } from '@/components/liquid-glass'
+import { useState, type FormEvent } from 'react'
+import { ArrowRight, Code2, Lock, Mail, Sparkles, User } from 'lucide-react'
 import { useStore } from '@/lib/store'
-import { Code2, Mail, Lock, User, Sparkles } from 'lucide-react'
 
 export function AuthScreen() {
   const { signIn, signUp, demoMode } = useStore()
@@ -10,86 +9,58 @@ export function AuthScreen() {
   const [password, setPassword] = useState('')
   const [nickname, setNickname] = useState('')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const submit = async () => {
-    setError('')
-    if (!email.includes('@')) return setError('Введи корректный email')
-    if (password.length < 6) return setError('Пароль — минимум 6 символов')
-    if (mode === 'register' && nickname.trim().length < 2) return setError('Придумай никнейм (минимум 2 символа)')
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    setError(''); setNotice('')
+    if (!email.includes('@')) return setError('Введите корректный email')
+    if (password.length < 6) return setError('Пароль должен содержать не менее 6 символов')
+    if (mode === 'register' && nickname.trim().length < 2) return setError('Никнейм должен содержать не менее 2 символов')
     setBusy(true)
     try {
-      if (mode === 'register') await signUp(email.trim(), password, nickname.trim())
-      else await signIn(email.trim(), password)
+      if (mode === 'register') {
+        const result = await signUp(email.trim(), password, nickname.trim())
+        if (result === 'confirm-email') {
+          setNotice('Проверьте почту: если адрес ещё не зарегистрирован, мы отправили письмо для подтверждения. Затем войдите в аккаунт.')
+          setMode('login')
+        }
+      } else await signIn(email.trim(), password)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Что-то пошло не так')
-    } finally {
-      setBusy(false)
-    }
+      const message = e instanceof Error ? e.message : 'Что-то пошло не так'
+      setError(message.includes('Invalid login credentials') ? 'Неверный email или пароль' : message.includes('Email not confirmed') ? 'Сначала подтвердите email по ссылке в письме' : message)
+    } finally { setBusy(false) }
   }
 
-  const inputCls =
-    'w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-[15px] text-white placeholder-white/35 outline-none focus:border-sky-400/60 focus:bg-white/10 transition'
-
+  const changeMode = (next: 'login' | 'register') => { setMode(next); setError(''); setNotice('') }
   return (
-    <div className="flex min-h-dvh items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex size-16 items-center justify-center rounded-[20px] border border-white/20 bg-white/10 backdrop-blur">
-            <Code2 size={30} className="text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-white">Olymp Diary</h1>
-          <p className="mt-1 text-sm text-white/55">Дневник олимпиадника: задачи, туры, прогресс к ВсОШ</p>
+    <main className="auth-page">
+      <div className="auth-layout">
+        <div className="auth-brand"><span className="auth-brand-icon"><Code2 size={19} strokeWidth={2.2} /></span><span>OLYMP <span className="text-white/40">/</span> DIARY</span></div>
+        <div className="auth-heading">
+          <p className="eyebrow"><span className="eyebrow-dot" /> ТВОЁ ПРОСТРАНСТВО ДЛЯ РОСТА</p>
+          <h1>Маленькие шаги.<br /><span>Большие задачи.</span></h1>
+          <p>Записывай решения, следи за прогрессом и готовься к олимпиадам в своём темпе.</p>
         </div>
-
-        <GlassCard className="p-5">
-          <div className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-black/25 p-1">
-            {(['login', 'register'] as const).map((m) => (
-              <button
-                key={m}
-                onClick={() => setMode(m)}
-                className={`rounded-xl py-2 text-sm font-semibold transition ${mode === m ? 'bg-white/15 text-white' : 'text-white/50'}`}
-              >
-                {m === 'login' ? 'Вход' : 'Регистрация'}
-              </button>
-            ))}
+        <section className="auth-panel">
+          <div className="auth-panel-heading"><div><p className="eyebrow">НАЧНЁМ?</p><h2>{mode === 'login' ? 'С возвращением' : 'Создать аккаунт'}</h2></div><span className="auth-panel-number">01 / 04</span></div>
+          <div className="auth-segment" role="group" aria-label="Вход или регистрация">
+            <button type="button" onClick={() => changeMode('login')} aria-pressed={mode === 'login'}>Вход</button>
+            <button type="button" onClick={() => changeMode('register')} aria-pressed={mode === 'register'}>Регистрация</button>
           </div>
-
-          <div className="space-y-3">
-            {mode === 'register' && (
-              <label className="relative block">
-                <User size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
-                <input className={`${inputCls} pl-10`} placeholder="Никнейм" value={nickname} onChange={(e) => setNickname(e.target.value)} autoComplete="nickname" />
-              </label>
-            )}
-            <label className="relative block">
-              <Mail size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
-              <input className={`${inputCls} pl-10`} placeholder="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-            </label>
-            <label className="relative block">
-              <Lock size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
-              <input
-                className={`${inputCls} pl-10`} placeholder="Пароль" type="password" value={password}
-                onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                onKeyDown={(e) => e.key === 'Enter' && submit()}
-              />
-            </label>
-          </div>
-
-          {error && <p className="mt-3 rounded-xl bg-red-500/15 px-3 py-2 text-sm text-red-300">{error}</p>}
-
-          <GlassButton material="tinted" className="mt-4 w-full bg-sky-500 text-white" onClick={submit} disabled={busy}>
-            {busy ? 'Подожди…' : mode === 'login' ? 'Войти' : 'Создать аккаунт'}
-          </GlassButton>
-
-          {demoMode && (
-            <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-white/45">
-              <Sparkles size={13} className="mt-0.5 shrink-0" />
-              Демо-режим: Supabase не подключён, данные хранятся на этом устройстве. Подключи Supabase по инструкции в README.
-            </p>
-          )}
-        </GlassCard>
+          <form onSubmit={submit} className="auth-form">
+            {mode === 'register' && <label><span>Никнейм</span><div className="auth-input"><User size={18} /><input placeholder="Как к тебе обращаться" value={nickname} onChange={(e) => setNickname(e.target.value)} autoComplete="nickname" /></div></label>}
+            <label><span>Email</span><div className="auth-input"><Mail size={18} /><input placeholder="you@example.com" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></div></label>
+            <label><span>Пароль</span><div className="auth-input"><Lock size={18} /><input placeholder="Не менее 6 символов" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></div></label>
+            {error && <p role="alert" className="auth-message auth-error">{error}</p>}
+            {notice && <p role="status" className="auth-message auth-notice">{notice}</p>}
+            <button className="primary-button" type="submit" disabled={busy}><span>{busy ? 'Подождите…' : mode === 'login' ? 'Войти в дневник' : 'Создать аккаунт'}</span><ArrowRight size={18} /></button>
+          </form>
+          {demoMode && <p className="demo-note"><Sparkles size={14} /> Демо-режим: данные хранятся только на этом устройстве.</p>}
+        </section>
+        <div className="auth-footer"><span>ОДНА ЗАДАЧА ЗА РАЗ</span><span>СДЕЛАНО ДЛЯ ТВОЕГО ПРОГРЕССА</span></div>
       </div>
-    </div>
+    </main>
   )
 }

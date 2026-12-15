@@ -9,10 +9,10 @@ def lerp(a, b, t):
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 def make(size, maskable=False):
-    img = Image.new("RGB", (size, size), (11, 16, 38))
+    img = Image.new("RGB", (size, size), (26, 26, 29))
     px = img.load()
-    # diagonal gradient: deep navy -> indigo -> teal
-    c1, c2, c3 = (11, 16, 38), (67, 56, 202), (13, 148, 136)
+    # diagonal gradient: charcoal -> burgundy -> charcoal
+    c1, c2, c3 = (26, 26, 29), (111, 34, 50), (52, 40, 45)
     for y in range(size):
         for x in range(size):
             t = (x + y) / (2 * size)
@@ -23,8 +23,8 @@ def make(size, maskable=False):
     # soft glow blobs
     glow = Image.new("RGB", (size, size), (0, 0, 0))
     gd = ImageDraw.Draw(glow)
-    gd.ellipse([size*0.55, size*0.05, size*1.15, size*0.65], fill=(30, 60, 140))
-    gd.ellipse([-size*0.15, size*0.55, size*0.45, size*1.15], fill=(10, 90, 90))
+    gd.ellipse([size*0.55, size*0.05, size*1.15, size*0.65], fill=(120, 15, 55))
+    gd.ellipse([-size*0.15, size*0.55, size*0.45, size*1.15], fill=(90, 25, 40))
     glow = glow.filter(ImageFilter.GaussianBlur(size // 8))
     img = Image.blend(img, Image.composite(glow, img, glow.convert("L")), 0.55)
 
@@ -42,13 +42,13 @@ def make(size, maskable=False):
     # right >
     d.line([(cx + 95*s, cy - 70*s), (cx + 165*s, cy), (cx + 95*s, cy + 70*s)], fill=(255,255,255,235), width=lw, joint="curve")
     # slash /
-    d.line([(cx + 45*s, cy + 85*s), (cx - 45*s, cy - 85*s)], fill=(103, 232, 249, 240), width=lw)
+    d.line([(cx + 45*s, cy + 85*s), (cx - 45*s, cy - 85*s)], fill=(239, 158, 182, 240), width=lw)
     # dot (solved)
-    d.ellipse([cx + 118*s, cy + 78*s, cx + 146*s, cy + 106*s], fill=(52, 211, 153, 240))
+    d.ellipse([cx + 118*s, cy + 78*s, cx + 146*s, cy + 106*s], fill=(195, 7, 63, 240))
     return img
 
-make(192).save(os.path.join(OUT, "icon-192.png"))
-make(512).save(os.path.join(OUT, "icon-512.png"))
-make(512, maskable=True).save(os.path.join(OUT, "icon-maskable-512.png"))
-make(180).save(os.path.join(OUT, "apple-touch-icon.png"))
+make(192).save(os.path.join(OUT, "icon-192-v2.png"))
+make(512).save(os.path.join(OUT, "icon-512-v2.png"))
+make(512, maskable=True).save(os.path.join(OUT, "icon-maskable-512-v2.png"))
+make(180).save(os.path.join(OUT, "apple-touch-icon-v2.png"))
 print("icons done:", os.listdir(OUT))

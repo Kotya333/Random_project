@@ -1,5 +1,6 @@
+import { Card as GlassCard } from '@/components/Card'
 import { useEffect, useMemo, useState } from 'react'
-import { GlassButton, GlassCard } from '@/components/liquid-glass'
+import { GlassButton } from '@/components/liquid-glass'
 import { Bars, RatingChart, TagCloud } from '@/components/charts'
 import { useStore } from '@/lib/store'
 import { fetchRatingHistory, fetchSubmissions, fetchUserInfo, cfRankColor, cfRankLabel, type CFUserInfo } from '@/lib/codeforces'
@@ -134,7 +135,7 @@ export function StatsScreen() {
             </div>
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/45">Решено по рейтингу</p>
-              <Bars data={cf.buckets} color="#38bdf8" />
+              <Bars data={cf.buckets} color="#c3073f" />
             </div>
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/45">Частые теги</p>

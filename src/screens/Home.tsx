@@ -1,4 +1,4 @@
-import { GlassCard } from '@/components/liquid-glass'
+import { Card as GlassCard } from '@/components/Card'
 import { Heatmap, ProgressRing } from '@/components/charts'
 import { useStore } from '@/lib/store'
 import { avgRating, calcStreak, daysUntil, fmtDate, heatmap, solvedThisWeek } from '@/lib/stats'
@@ -13,7 +13,7 @@ function verdictColor(v: string): string {
 
 export function TaskRow({ task, onClick }: { task: Task; onClick?: () => void }) {
   return (
-    <button onClick={onClick} className="w-full rounded-2xl border border-white/8 bg-white/[0.04] px-4 py-3 text-left transition active:bg-white/10">
+    <button onClick={onClick} className="w-full rounded-2xl border border-white/5 bg-[#252528] px-4 py-3 text-left transition active:bg-white/10">
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 flex-1 text-[15px] font-medium leading-snug text-white">{task.title}</p>
         {task.rating != null && (
@@ -46,7 +46,7 @@ export function HomeScreen({ onOpenTask }: { onOpenTask: (t: Task) => void }) {
     <div className="space-y-3">
       <header className="px-1 pt-1">
         <p className="text-sm text-white/50">{new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-        <h1 className="text-2xl font-bold text-white">Привет, {name} 👋</h1>
+        <h1 className="text-2xl font-bold text-white">Привет, {name}</h1>
       </header>
 
       {/* Прогресс к ВсОШ */}
@@ -86,7 +86,7 @@ export function HomeScreen({ onOpenTask }: { onOpenTask: (t: Task) => void }) {
       </div>
 
       {/* Тепловая карта */}
-      <section className="rounded-3xl border border-white/8 bg-white/[0.04] p-4">
+      <section className="rounded-3xl border border-white/5 bg-[#252528] p-4">
         <h2 className="mb-2 text-sm font-semibold text-white">Активность · 14 недель</h2>
         <Heatmap data={hm} />
       </section>

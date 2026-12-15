@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassSlideToConfirm } from '@/components/liquid-glass'
+import { GlassSlideToConfirm } from '@/components/liquid-glass'
+import { motion, AnimatePresence } from 'framer-motion'
 import { StoreProvider, useStore } from '@/lib/store'
 import { AuthScreen } from '@/screens/Auth'
 import { HomeScreen } from '@/screens/Home'
@@ -74,50 +75,30 @@ function Shell() {
   const [openContest, setOpenContest] = useState<Contest | null>(null)
 
   if (!ready) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center">
-        <p className="animate-pulse text-sm text-white/60">Загружаю дневник…</p>
-      </div>
-    )
+    return <div className="loading-shell" aria-label="Загрузка дневника" role="status"><div className="skeleton skeleton-title" /><div className="skeleton skeleton-hero" /><div className="loading-grid"><div className="skeleton skeleton-small" /><div className="skeleton skeleton-small" /></div><div className="skeleton skeleton-hero" /></div>
   }
   if (!profile) return <AuthScreen />
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 pb-32 pt-4">
-      {tab === 'home' && <HomeScreen onOpenTask={setOpenTask} />}
-      {tab === 'diary' && <DiaryScreen onOpenTask={setOpenTask} onOpenContest={setOpenContest} />}
-      {tab === 'stats' && <StatsScreen />}
-      {tab === 'profile' && <ProfileScreen />}
+    <div className="app-shell">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2, ease: 'easeOut' }}>
+          {tab === 'home' && <HomeScreen onOpenTask={setOpenTask} />}
+          {tab === 'diary' && <DiaryScreen onOpenTask={setOpenTask} onOpenContest={setOpenContest} />}
+          {tab === 'stats' && <StatsScreen />}
+          {tab === 'profile' && <ProfileScreen />}
+        </motion.div>
+      </AnimatePresence>
 
-      {/* FAB: быстрая запись */}
-      <div className="fixed bottom-24 right-4 z-40 sm:right-[max(1rem,calc(50%-13rem))]">
-        <GlassButton
-          material="tinted"
-          size="lg"
-          className="bg-emerald-500 text-white shadow-lg shadow-emerald-500/30"
-          onClick={() => setAddOpen(true)}
-          aria-label="Добавить запись"
-        >
-          <Plus size={22} />
-        </GlassButton>
-      </div>
-
-      {/* Нижняя навигация */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <GlassButtonGroup size="lg" aria-label="Навигация" className="px-2">
+      <button className="floating-add" onClick={() => setAddOpen(true)} aria-label="Добавить запись"><Plus size={25} /></button>
+      <nav className="bottom-nav-wrap" aria-label="Навигация">
+        <div className="bottom-nav">
           {TABS.map(({ id, label, icon: Icon }) => (
-            <GlassButtonGroupItem
-              key={id}
-              reveal={label}
-              aria-label={label}
-              aria-current={tab === id ? 'page' : undefined}
-              onClick={() => setTab(id)}
-              className={tab === id ? 'text-sky-300' : 'text-white/60'}
-            >
-              <Icon size={22} />
-            </GlassButtonGroupItem>
+            <button key={id} className={`nav-item ${tab === id ? 'is-active' : ''}`} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+              <Icon size={21} strokeWidth={tab === id ? 2.2 : 1.7} /><span>{label}</span>
+            </button>
           ))}
-        </GlassButtonGroup>
+        </div>
       </nav>
 
       <AddTaskSheet open={addOpen} onClose={() => setAddOpen(false)} onDone={() => setTab('diary')} />
@@ -131,8 +112,6 @@ function Shell() {
   )
 }
 
-function setConfirmingReset() { /* сброс состояния удаления — Sheet пересоздаётся */ }
-
 export default function App() {
   return (
     <StoreProvider>
@@ -142,14 +121,7 @@ export default function App() {
   )
 }
 
-/** Цветной фон: стеклу нужно что-то изгибать. */
+/** Нейтральный фон без тяжёлых WebGL-эффектов. */
 function Background() {
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#0b1026]">
-      <div className="absolute -left-24 -top-24 size-80 rounded-full bg-indigo-600/40 blur-3xl" />
-      <div className="absolute -right-20 top-1/3 size-72 rounded-full bg-teal-500/30 blur-3xl" />
-      <div className="absolute -bottom-28 left-1/4 size-80 rounded-full bg-violet-600/30 blur-3xl" />
-      <div className="absolute right-1/4 top-10 size-40 rounded-full bg-sky-500/25 blur-3xl" />
-    </div>
-  )
+  return <div aria-hidden className="app-background" />
 }
