@@ -1,0 +1,17 @@
+import { createBrowserClient } from "@supabase/ssr";
+
+let client: ReturnType<typeof createBrowserClient> | null = null;
+
+/**
+ * Единый браузерный клиент Supabase.
+ * Заглушки на случай сборки без env — в проде на Vercel переменные задаются
+ * в настройках проекта и подставляются при build.
+ */
+export function createClient() {
+  if (client) return client;
+  client = createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co",
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder-anon-key"
+  );
+  return client;
+}

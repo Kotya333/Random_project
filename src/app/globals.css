@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  --background: #eef1f8;
+  --foreground: #0b1220;
+  --muted: rgba(11, 18, 32, 0.56);
+  --panel: rgba(255, 255, 255, 0.66);
+  --panel-strong: rgba(255, 255, 255, 0.86);
+  --panel-border: rgba(15, 23, 42, 0.08);
+  --accent: #0a84ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b1020;
+    --foreground: #f2f5fb;
+    --muted: rgba(242, 245, 251, 0.6);
+    --panel: rgba(255, 255, 255, 0.08);
+    --panel-strong: rgba(20, 25, 42, 0.72);
+    --panel-border: rgba(255, 255, 255, 0.12);
+    --accent: #0a84ff;
+  }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  background-color: var(--background);
+  overscroll-behavior-y: none;
+}
+
+/* Обои под всем контентом: реальный элемент (не ::before), чтобы стекло
+   видело цвета и сетку за собой и преломляло их. */
+.wallpaper {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(60% 45% at 12% 8%, rgba(10, 132, 255, 0.5), transparent 62%),
+    radial-gradient(55% 42% at 88% 14%, rgba(191, 90, 242, 0.45), transparent 62%),
+    radial-gradient(55% 48% at 82% 88%, rgba(255, 55, 95, 0.4), transparent 62%),
+    radial-gradient(50% 44% at 15% 85%, rgba(48, 209, 88, 0.38), transparent 62%),
+    linear-gradient(165deg, #0e1424 0%, #1b1240 55%, #2a1448 100%),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 39px,
+      rgba(255, 255, 255, 0.05) 39px 40px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 39px,
+      rgba(255, 255, 255, 0.05) 39px 40px
+    );
+}
+
+@media (prefers-color-scheme: light) {
+  .wallpaper {
+    background-image:
+      radial-gradient(60% 45% at 12% 8%, rgba(10, 132, 255, 0.4), transparent 62%),
+      radial-gradient(55% 42% at 88% 14%, rgba(191, 90, 242, 0.34), transparent 62%),
+      radial-gradient(55% 48% at 82% 88%, rgba(255, 55, 95, 0.28), transparent 62%),
+      radial-gradient(50% 44% at 15% 85%, rgba(48, 209, 88, 0.28), transparent 62%),
+      linear-gradient(165deg, #dfe7f7 0%, #e9e3f7 55%, #f6e6ef 100%),
+      repeating-linear-gradient(
+        0deg,
+        transparent 0 39px,
+        rgba(15, 23, 42, 0.05) 39px 40px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 39px,
+        rgba(15, 23, 42, 0.05) 39px 40px
+      );
+  }
+}
+
+/* Обычные панели — стекло только на элементах управления и маленьких виджетах. */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 1.25rem;
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+}
+
+.panel-strong {
+  background: var(--panel-strong);
+  border: 1px solid var(--panel-border);
+  border-radius: 1.25rem;
+  backdrop-filter: blur(28px) saturate(1.7);
+  -webkit-backdrop-filter: blur(28px) saturate(1.7);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--muted);
+}
+
+@media (prefers-color-scheme: dark) {
+  .chip {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* iOS-подобная большая заголовочная зона */
+.page-title {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.tabbar-safe {
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+::selection {
+  background: rgba(10, 132, 255, 0.3);
+}
+
+/* Тонкий скроллбар */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 128, 128, 0.35) transparent;
+}
