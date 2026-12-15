@@ -12,8 +12,11 @@ import {
 } from "@hugeicons/core-free-icons";
 import { GlassActionButton } from "@/components/liquid-glass";
 import { GlassInput, GlassInputError } from "@/components/liquid-glass/glass-input";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 import { ruAuthError } from "@/lib/ru-auth-error";
+
+const NO_ENV_MSG =
+  "Сайт собран без переменных Supabase. Добавь в Vercel NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY и нажми Redeploy.";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -24,6 +27,10 @@ export default function RegisterPage() {
 
   async function signUp() {
     setServerError(null);
+    if (!supabaseConfigured) {
+      setServerError(NO_ENV_MSG);
+      throw new Error(NO_ENV_MSG);
+    }
     const fd = new FormData(formRef.current!);
     const nickname = String(fd.get("nickname") ?? "").trim();
     const email = String(fd.get("email") ?? "").trim();
@@ -70,6 +77,12 @@ export default function RegisterPage() {
             Почта, никнейм и пароль — и можно вести дневник
           </p>
         </div>
+
+        {!supabaseConfigured && (
+          <p className="mt-4 rounded-xl bg-amber-500/15 px-3 py-2.5 text-center text-sm font-medium text-amber-700 dark:text-amber-400">
+            {NO_ENV_MSG}
+          </p>
+        )}
 
         <form
           ref={formRef}
