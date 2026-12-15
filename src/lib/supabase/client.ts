@@ -1,5 +1,15 @@
 import { createBrowserClient } from "@supabase/ssr";
 
+/**
+ * Заданы ли переменные Supabase в сборке (NEXT_PUBLIC_* инлайнятся на build).
+ * Если false — на Vercel не добавлены env-переменные.
+ */
+export const supabaseConfigured = Boolean(
+  process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
+    !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder")
+);
+
 let client: ReturnType<typeof createBrowserClient> | null = null;
 
 /**

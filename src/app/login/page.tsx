@@ -8,8 +8,11 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { LockPasswordIcon, Mail01Icon } from "@hugeicons/core-free-icons";
 import { GlassActionButton } from "@/components/liquid-glass";
 import { GlassInput, GlassInputError } from "@/components/liquid-glass/glass-input";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 import { ruAuthError } from "@/lib/ru-auth-error";
+
+const NO_ENV_MSG =
+  "Сайт собран без переменных Supabase. Добавь в Vercel NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY и нажми Redeploy.";
 
 function LoginInner() {
   const router = useRouter();
@@ -21,6 +24,10 @@ function LoginInner() {
 
   async function signIn() {
     setServerError(null);
+    if (!supabaseConfigured) {
+      setServerError(NO_ENV_MSG);
+      throw new Error(NO_ENV_MSG);
+    }
     const fd = new FormData(formRef.current!);
     const email = String(fd.get("email") ?? "").trim();
     const password = String(fd.get("password") ?? "");
@@ -48,6 +55,12 @@ function LoginInner() {
             Дневник олимпиадника: задачи, туры и прогресс к ВсОШ
           </p>
         </div>
+
+        {!supabaseConfigured && (
+          <p className="mt-4 rounded-xl bg-amber-500/15 px-3 py-2.5 text-center text-sm font-medium text-amber-700 dark:text-amber-400">
+            {NO_ENV_MSG}
+          </p>
+        )}
 
         <form
           ref={formRef}
