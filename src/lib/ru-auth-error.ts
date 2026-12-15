@@ -20,5 +20,14 @@ export function ruAuthError(message: string): string {
   if (m.includes("email not confirmed")) return "Подтверди почту по ссылке из письма";
   if (m.includes("signup") || m.includes("confirm"))
     return "Не удалось зарегистрироваться, попробуй ещё раз";
+  // Подтверждение почты: устевшая/повторно открытая ссылка.
+  if (
+    m.includes("link is invalid") ||
+    m.includes("has expired") ||
+    m.includes("otp_expired") ||
+    m.includes("token has expired") ||
+    m.includes("otp")
+  )
+    return "Ссылка подтверждения устарела или уже открыта. Запроси новую письмом (кнопка ниже) — или просто войди, если почта уже подтверждена.";
   return message;
 }

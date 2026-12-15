@@ -57,11 +57,21 @@ npm run dev                  # http://localhost:3000
    NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
    ```
 
-4. **Authentication → Providers → Email**:
-   - по умолчанию ок. Если выключишь *Confirm email*, регистрация будет
-     «в один тап» (без письма) — для личного дневника так удобнее;
-   - если письмо подтверждения оставишь — после регистрации перейди по ссылке
-     из почты и войди.
+4. **Authentication → URL Configuration** (иначе письма будут вести на `localhost`):
+   - **Site URL** → прод-домен с Vercel (Vercel → Settings → Domains), например
+     `https://olymp-notes.vercel.app`;
+   - **Redirect URLs** → добавь `https://<твой-домен>/**` и `http://localhost:3000/**`.
+5. **Authentication → Email Templates → Confirm signup** — замени ссылку в письме на:
+
+   ```
+   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/
+   ```
+
+   Подтверждение пойдёт через страницу приложения `/auth/confirm` с понятными
+   ошибками и кнопкой «Отправить письмо повторно» на входе.
+6. **Подтверждение почты — путь «в один тап»**: если не хочешь возиться с письмом,
+   выключи **Authentication → Providers → Email → Confirm email** — тогда после
+   регистрации сразу открываешь дневник (приложение поддерживает оба варианта).
 
 ## Деплой на Vercel
 
