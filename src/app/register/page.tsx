@@ -45,7 +45,12 @@ export default function RegisterPage() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { nickname } },
+      options: {
+        data: { nickname },
+        // Письмо уйдёт с редиректом на текущий сайт, а не на дефолтный
+        // localhost из настроек Supabase.
+        emailRedirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
+      },
     });
     if (error) {
       const msg = ruAuthError(error.message);

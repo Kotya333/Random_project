@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { LockPasswordIcon, Mail01Icon } from "@hugeicons/core-free-icons";
-import { GlassActionButton } from "@/components/liquid-glass";
+import { GlassActionButton, GlassButton } from "@/components/liquid-glass";
 import { GlassInput, GlassInputError } from "@/components/liquid-glass/glass-input";
 import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 import { ruAuthError } from "@/lib/ru-auth-error";
@@ -21,9 +21,49 @@ function LoginInner() {
   const supabase = createClient();
   const formRef = useRef<HTMLFormElement>(null);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showResend, setShowResend] = useState(false);
+  const [info, setInfo] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
+
+  // Ошибка из ссылки подтверждения почты (/auth/confirm → /login?error=...)
+  const urlError = searchParams.get("error");
+  useEffect(() => {
+    if (!urlError) return;
+    setServerError(ruAuthError(urlError));
+    setShowResend(true);
+  }, [urlError]);
+
+  /** Повторная отправка письма с подтверждением. */
+  async function resendConfirmation() {
+    setInfo(null);
+    const email = String(new FormData(formRef.current!).get("email") ?? "").trim();
+    if (!email) {
+      setServerError("Введи почту — на неё отправлю письмо повторно");
+      return;
+    }
+    setResending(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        // Корень текущего сайта: шаблон сам добавит /auth/confirm, а старый
+        // шаблон получит рабочий редирект вместо localhost.
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (error) {
+        setServerError(ruAuthError(error.message));
+        return;
+      }
+      setServerError(null);
+      setInfo("Письмо отправлено ещё раз — проверь почту и папку «Спам».");
+    } finally {
+      setResending(false);
+    }
+  }
 
   async function signIn() {
     setServerError(null);
+    setInfo(null);
     if (!supabaseConfigured) {
       setServerError(NO_ENV_MSG);
       throw new Error(NO_ENV_MSG);
@@ -36,6 +76,8 @@ function LoginInner() {
     if (error) {
       const msg = ruAuthError(error.message);
       setServerError(msg);
+      // Почта не подтверждена — даём кнопку «отправить письмо повторно».
+      if (error.message.toLowerCase().includes("not confirmed")) setShowResend(true);
       throw new Error(msg);
     }
   }
@@ -105,6 +147,23 @@ function LoginInner() {
             <p className="text-center text-sm font-medium text-rose-600 dark:text-rose-400">
               {serverError}
             </p>
+          )}
+          {info && (
+            <p className="text-center text-sm font-medium text-emerald-600 dark:text-emerald-400">
+              {info}
+            </p>
+          )}
+          {showResend && (
+            <GlassButton
+              type="button"
+              size="md"
+              material="tinted"
+              className="mx-auto bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+              disabled={resending}
+              onClick={() => void resendConfirmation()}
+            >
+              {resending ? "Отправляю…" : "Отправить письмо повторно"}
+            </GlassButton>
           )}
 
           <GlassActionButton
