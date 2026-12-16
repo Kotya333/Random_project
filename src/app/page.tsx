@@ -14,6 +14,7 @@ import {
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { AppFrame } from "@/components/app-frame";
 import { ProblemRowItem } from "@/components/problem-row";
+import { Heatmap } from "@/components/heatmap";
 import { createClient } from "@/lib/supabase/client";
 import { useProfile } from "@/lib/use-profile";
 import type { EventRow, ProblemRow } from "@/lib/types";
@@ -36,7 +37,7 @@ function Ring({ value, children }: { value: number; children: React.ReactNode })
         aria-hidden
         className="absolute inset-0 rounded-full"
         style={{
-          background: `conic-gradient(#ff2d6f ${pct * 100}%, rgba(128,128,128,0.25) 0)`,
+          background: `conic-gradient(#ffffff ${pct * 100}%, rgba(255,255,255,0.16) 0)`,
           maskImage: hole,
           WebkitMaskImage: hole,
         }}
@@ -123,11 +124,14 @@ export default function DashboardPage() {
   }, [load]);
 
   const loading = profileLoading || dataLoading;
-  const streak = calcStreak(problems.map((p) => p.solved_at));
-  const week = solvedThisWeek(problems);
+  // Ручной дневник: стрик, цель и список — только то, что добавлено вручную.
+  // Импорт с Codeforces учитывается в статистике, но не здесь.
+  const manual = problems.filter((p) => !p.imported);
+  const streak = calcStreak(manual.map((p) => p.solved_at));
+  const week = solvedThisWeek(manual);
   const goal = profile?.goal ?? 300;
   const tour = activeTour(events);
-  const recent = problems.slice(0, 6);
+  const recent = manual.slice(0, 6);
   const recentEvents = events.filter((e) => !e.is_active).slice(0, 4);
 
   const today = mounted
@@ -161,13 +165,13 @@ export default function DashboardPage() {
           {/* Главные виджеты на стекле */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <GlassCard className="flex items-center gap-4 p-4 sm:col-span-1">
-              <Ring value={goal ? problems.length / goal : 0}>
-                {problems.length}
+              <Ring value={goal ? manual.length / goal : 0}>
+                {manual.length}
                 <span className="block text-[10px] font-medium opacity-60">из {goal}</span>
               </Ring>
               <div>
                 <p className="flex items-center gap-1.5 text-sm font-semibold">
-                  <HugeiconsIcon icon={Target01Icon} className="size-4 text-accent" />
+                  <HugeiconsIcon icon={Target01Icon} className="size-4 text-white/70" />
                   К ВсОШ
                 </p>
                 <p className="muted mt-1 text-xs leading-snug">
@@ -181,7 +185,7 @@ export default function DashboardPage() {
               <p className="flex items-center gap-2 text-3xl font-bold tabular-nums">
                 <HugeiconsIcon
                   icon={FlameIcon}
-                  className="size-7 text-orange-500 fill-orange-500"
+                  className="size-7 text-white/85 fill-white/85"
                 />
                 {streak}
               </p>
@@ -199,11 +203,27 @@ export default function DashboardPage() {
             </GlassCard>
           </div>
 
+          {/* Активность по дням */}
+          <section className="panel mt-4 p-4">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold">Решённые задачи по дням</h2>
+              <span className="muted flex items-center gap-1.5 text-[11px]">
+                меньше
+                <span className="size-2.5 rounded-[3px] bg-white/[0.07]" />
+                <span className="size-2.5 rounded-[3px] bg-white/30" />
+                <span className="size-2.5 rounded-[3px] bg-white/60" />
+                <span className="size-2.5 rounded-[3px] bg-white" />
+                больше
+              </span>
+            </div>
+            <Heatmap dates={manual.map((p) => p.solved_at)} />
+          </section>
+
           {/* Последние задачи */}
           <section className="mt-5">
             <div className="mb-2.5 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-base font-semibold">
-                <HugeiconsIcon icon={Book02Icon} className="size-5 text-accent" />
+                <HugeiconsIcon icon={Book02Icon} className="size-5 text-white/70" />
                 Свежие решения
               </h2>
               <Link
@@ -240,7 +260,7 @@ export default function DashboardPage() {
             <section className="mt-5">
               <div className="mb-2.5 flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-base font-semibold">
-                  <HugeiconsIcon icon={TrophyIcon} className="size-5 text-accent" />
+                  <HugeiconsIcon icon={TrophyIcon} className="size-5 text-white/70" />
                   Туры и олимпиады
                 </h2>
                 <Link

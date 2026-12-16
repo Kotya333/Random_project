@@ -1,71 +1,86 @@
-/* Генерирует иконки PWA в public/icons/ из одного SVG-дизайна.
-   Запуск: node scripts/make-icons.mjs                                   */
-
+/**
+ * Иконки PWA и favicon: чёрный квадрат + белый кот (контур, минимализм).
+ * node scripts/make-icons.mjs
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { mkdir } from "node:fs/promises";
 
-const OUT = new URL("../public/icons/", import.meta.url).pathname;
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-const GRADIENT = `
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0A84FF"/>
-      <stop offset="0.55" stop-color="#5E5CE6"/>
-      <stop offset="1" stop-color="#BF5AF2"/>
-    </linearGradient>
-  </defs>`;
-
-/** Белый глиф </> внутри квадрата 512×512. scale — для maskable-зона безопасности. */
-function glyph(scale = 1) {
-  const cx = 256,
-    cy = 256;
-  const t = `translate(${cx} ${cy}) scale(${scale}) translate(${-cx} ${-cy})`;
-  return `
-    <g transform="${t}" fill="none" stroke="#fff" stroke-width="38"
-       stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="198,178 138,256 198,334"/>
-      <polyline points="314,178 374,256 314,334"/>
-      <line x1="286" y1="160" x2="226" y2="352"/>
-    </g>`;
+/** Контур кота: уши, лапы-усы — без заливок, только белый штрих. */
+function catSvg({ pad = 0 } = {}) {
+  const s = pad ? ` transform="translate(50 50) scale(${1 - pad}) translate(-50 -50)"` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" fill="#000000"/>
+  <g${s}>
+    <g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M30 70 V40 L38 22 L50 33 L62 22 L70 40 V70 Q70 82 58 84 L42 84 Q30 82 30 70"/>
+      <path d="M50 66 v4"/>
+      <path d="M50 70 Q46 75 42 72"/>
+      <path d="M50 70 Q54 75 58 72"/>
+      <path d="M34 60 Q20 61 13 55"/>
+      <path d="M34 66 Q20 69 15 75"/>
+      <path d="M66 60 Q80 61 87 55"/>
+      <path d="M66 66 Q80 69 85 75"/>
+    </g>
+    <circle cx="41" cy="53" r="3.2" fill="#ffffff"/>
+    <circle cx="59" cy="53" r="3.2" fill="#ffffff"/>
+    <path d="M46.5 60.5 L53.5 60.5 L50 64.5 Z" fill="#ffffff"/>
+  </g>
+</svg>`;
 }
 
-/** Обычная иконка: скруглённый квадрат (iOS-сквиркл) + глиф. */
-function squircle(size, rx) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
-    ${GRADIENT}
-    <rect width="512" height="512" rx="${rx}" fill="url(#g)"/>
-    ${glyph(1)}
-  </svg>`;
+async function png(svg, size) {
+  return sharp(Buffer.from(svg)).resize(size, size).png().toBuffer();
 }
 
-/** Maskable: фон на весь край, глиф меньше (зона 80%). */
-function maskable(size) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
-    ${GRADIENT}
-    <rect width="512" height="512" fill="url(#g)"/>
-    ${glyph(0.72)}
-  </svg>`;
+/** Собирает .ico из PNG-буферов (корректный PNG-in-ICO). */
+function makeIco(entries) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(entries.length, 4);
+
+  const dir = [];
+  const bodies = [];
+  let offset = 6 + 16 * entries.length;
+  for (const { size, buf } of entries) {
+    const e = Buffer.alloc(16);
+    e[0] = size >= 256 ? 0 : size;
+    e[1] = size >= 256 ? 0 : size;
+    e.writeUInt16LE(1, 4); // planes
+    e.writeUInt16LE(32, 6); // bpp
+    e.writeUInt32LE(buf.length, 8);
+    e.writeUInt32LE(offset, 12);
+    offset += buf.length;
+    dir.push(e);
+    bodies.push(buf);
+  }
+  return Buffer.concat([header, ...dir, ...bodies]);
 }
 
-/** Apple touch: квадрат без прозрачности, iOS сам скруглит. */
-function apple(size) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
-    ${GRADIENT}
-    <rect width="512" height="512" fill="url(#g)"/>
-    ${glyph(0.92)}
-  </svg>`;
-}
+mkdirSync(join(root, "public/icons"), { recursive: true });
 
-await mkdir(OUT, { recursive: true });
+const plain = catSvg();
+const maskable = catSvg({ pad: 0.22 });
 
-const targets = [
-  ["icon-192.png", squircle(192, 44)],
-  ["icon-512.png", squircle(512, 112)],
-  ["icon-maskable-512.png", maskable(512)],
-  ["apple-touch-icon.png", apple(180)],
+const jobs = [
+  ["public/icons/icon-192.png", plain, 192],
+  ["public/icons/icon-512.png", plain, 512],
+  ["public/icons/icon-maskable-512.png", maskable, 512],
+  ["public/icons/apple-touch-icon.png", plain, 180],
 ];
-
-for (const [name, svg] of targets) {
-  await sharp(Buffer.from(svg)).png().toFile(OUT + name);
-  console.log("✓", name);
+for (const [file, svg, size] of jobs) {
+  writeFileSync(join(root, file), await png(svg, size));
+  console.log("✓", file);
 }
+
+const ico = makeIco([
+  { size: 16, buf: await png(plain, 16) },
+  { size: 32, buf: await png(plain, 32) },
+  { size: 48, buf: await png(plain, 48) },
+]);
+writeFileSync(join(root, "src/app/favicon.ico"), ico);
+console.log("✓ src/app/favicon.ico (16/32/48)");

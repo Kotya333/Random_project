@@ -21,6 +21,7 @@ export default function DiaryPage() {
   const [problems, setProblems] = useState<ProblemRow[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [source, setSource] = useState<"mine" | "cf" | "all">("mine");
   const [period, setPeriod] = useState<Period>("all");
   const [verdict, setVerdict] = useState<string | null>(null);
   const [minRating, setMinRating] = useState(800);
@@ -56,6 +57,14 @@ export default function DiaryPage() {
     [supabase]
   );
 
+  /** Задачи выбранного источника: «Мои» — только ручные (стрик/цель),
+   *  «CF импорт» — подтянутые по хэндлу (учитываются в статистике). */
+  const bySource = useMemo(() => {
+    if (source === "mine") return problems.filter((p) => !p.imported);
+    if (source === "cf") return problems.filter((p) => p.imported);
+    return problems;
+  }, [problems, source]);
+
   const filtered = useMemo(() => {
     const now = new Date();
     now.setHours(0, 0, 0, 0);
@@ -65,14 +74,14 @@ export default function DiaryPage() {
 
     const q = query.trim().toLowerCase();
 
-    return problems.filter((p) => {
+    return bySource.filter((p) => {
       if (new Date(p.solved_at + "T00:00:00") < since) return false;
       if (verdict && p.verdict !== verdict) return false;
       if (minRating > 800 && (p.rating ?? 0) < minRating) return false;
       if (q && !p.name.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [problems, period, verdict, minRating, query]);
+  }, [bySource, period, verdict, minRating, query]);
 
   const verdictOptions = useMemo(
     () => [
@@ -88,7 +97,7 @@ export default function DiaryPage() {
         <div>
           <h1 className="page-title">Дневник</h1>
           <p className="muted mt-1 text-sm">
-            {loading ? "Загрузка…" : `${filtered.length} из ${problems.length} задач`}
+            {loading ? "Загрузка…" : `${filtered.length} из ${bySource.length} задач`}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -109,6 +118,17 @@ export default function DiaryPage() {
 
       {/* Фильтры */}
       <div className="panel mb-4 flex flex-col gap-4 p-4">
+        <GlassTabs
+          aria-label="Источник задач"
+          size="md"
+          value={source}
+          onValueChange={(v) => setSource(v as "mine" | "cf" | "all")}
+          options={[
+            { value: "mine", label: `Мои (${problems.filter((p) => !p.imported).length})` },
+            { value: "cf", label: `CF импорт (${problems.filter((p) => p.imported).length})` },
+            { value: "all", label: "Все" },
+          ]}
+        />
         <div className="flex flex-wrap items-end gap-3">
           <div className="grow">
             <GlassInput
@@ -172,7 +192,9 @@ export default function DiaryPage() {
             <p className="muted text-sm">
               {problems.length === 0
                 ? "Дневник пуст. Запиши решённую задачу — по ссылке с Codeforces всё подтянется само."
-                : "Под фильтры ничего не подошло — попробуй ослабить условия."}
+                : source === "cf"
+                  ? "Импортированных задач нет — загрузи их с Codeforces по хэндлу."
+                  : "Под фильтры ничего не подошло — попробуй ослабить условия."}
             </p>
             {problems.length === 0 && (
               <Link

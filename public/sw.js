@@ -4,7 +4,7 @@
    - Supabase REST (GET): stale-while-revalidate — списки задач и заметки
      доступны в метро без интернета, если хоть раз открывались. */
 
-const CACHE = "vsosh-diary-v1";
+const CACHE = "vsosh-diary-v2";
 const SHELL = "/";
 
 self.addEventListener("install", (event) => {

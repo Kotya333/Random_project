@@ -38,19 +38,18 @@ import {
 
 const TOOLTIP = {
   contentStyle: {
-    background: "rgba(12, 8, 11, 0.95)",
-    border: "1px solid rgba(255, 45, 111, 0.4)",
+    background: "rgba(10, 10, 12, 0.96)",
+    border: "1px solid rgba(255, 255, 255, 0.18)",
     borderRadius: 12,
     color: "#fff",
     fontSize: 12,
     padding: "6px 10px",
-    boxShadow: "0 8px 24px rgba(255, 45, 111, 0.15)",
   },
-  labelStyle: { color: "rgba(255, 133, 179, 0.9)" },
-  cursor: { fill: "rgba(255, 45, 111, 0.08)" },
+  labelStyle: { color: "rgba(255, 255, 255, 0.65)" },
+  cursor: { fill: "rgba(255, 255, 255, 0.06)" },
 };
 
-const AXIS_TICK = { fill: "rgba(255, 175, 205, 0.75)", fontSize: 10 };
+const AXIS_TICK = { fill: "rgba(255, 255, 255, 0.55)", fontSize: 10 };
 const GRID = "rgba(255, 255, 255, 0.1)";
 
 function SectionTitle({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
@@ -173,7 +172,7 @@ export default function StatsPage() {
         </GlassCard>
         <GlassCard className="p-4">
           <p className="muted flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide">
-            <HugeiconsIcon icon={FlameIcon} className="size-3.5 text-orange-500" />
+            <HugeiconsIcon icon={FlameIcon} className="size-3.5 text-white/85" />
             Стрик
           </p>
           <p className="mt-1.5 text-3xl font-bold tabular-nums">{streak}</p>
@@ -182,14 +181,14 @@ export default function StatsPage() {
 
       {/* Распределение по рейтингам */}
       <section className="panel mt-4 p-4">
-        <SectionTitle icon={<HugeiconsIcon icon={ChartLineData01Icon} className="size-5 text-accent" />}>
+        <SectionTitle icon={<HugeiconsIcon icon={ChartLineData01Icon} className="size-5 text-white/70" />}>
           Распределение по рейтингам
         </SectionTitle>
         <div className="h-52 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={dist} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
-              <XAxis dataKey="label" tick={AXIS_TICK} interval={1} axisLine={false} tickLine={false} />
+              <XAxis dataKey="label" tick={AXIS_TICK} interval="preserveStartEnd" minTickGap={34} axisLine={false} tickLine={false} />
               <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
               <Tooltip {...TOOLTIP} />
               <Bar dataKey="count" name="Задач" radius={[5, 5, 0, 0]}>
@@ -207,23 +206,17 @@ export default function StatsPage() {
 
       {/* Активность по неделям */}
       <section className="panel mt-4 p-4">
-        <SectionTitle icon={<HugeiconsIcon icon={FlameIcon} className="size-5 text-orange-500" />}>
+        <SectionTitle icon={<HugeiconsIcon icon={FlameIcon} className="size-5 text-white/70" />}>
           Активность: решения по неделям
         </SectionTitle>
         <div className="h-44 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={weekly} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
-              <defs>
-                <linearGradient id="rasp" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#ff85b3" />
-                  <stop offset="100%" stopColor="#e11d64" />
-                </linearGradient>
-              </defs>
               <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
-              <XAxis dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} interval={1} />
+              <XAxis dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={34} />
               <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
               <Tooltip {...TOOLTIP} />
-              <Bar dataKey="count" name="Задач" fill="url(#rasp)" radius={[5, 5, 0, 0]} />
+              <Bar dataKey="count" name="Задач" fill="#ededed" radius={[5, 5, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -231,7 +224,7 @@ export default function StatsPage() {
 
       {/* Рейтинг Codeforces */}
       <section className="panel mt-4 p-4">
-        <SectionTitle icon={<HugeiconsIcon icon={ChartLineData01Icon} className="size-5 text-accent" />}>
+        <SectionTitle icon={<HugeiconsIcon icon={ChartLineData01Icon} className="size-5 text-white/70" />}>
           Рейтинг Codeforces
         </SectionTitle>
         {!profile?.cf_handle ? (
@@ -267,17 +260,13 @@ export default function StatsPage() {
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={cfHistory} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="raspArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#ff2d6f" stopOpacity={0.5} />
-                      <stop offset="100%" stopColor="#ff2d6f" stopOpacity={0.03} />
-                    </linearGradient>
-                  </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
                   <XAxis
                     dataKey="time"
                     type="number"
                     domain={["dataMin", "dataMax"]}
+                    interval="preserveStartEnd"
+                    minTickGap={64}
                     tickFormatter={(t: number) =>
                       new Date(t).toLocaleDateString("ru-RU", {
                         day: "2-digit",
@@ -299,9 +288,9 @@ export default function StatsPage() {
                     type="monotone"
                     dataKey="newRating"
                     name="Рейтинг"
-                    stroke="#ff2d6f"
+                    stroke="#f5f5f5"
                     strokeWidth={2.5}
-                    fill="url(#raspArea)"
+                    fill="rgba(255,255,255,0.13)"
                     dot={false}
                     activeDot={{ r: 4, fill: "#ff2d6f", stroke: "#fff", strokeWidth: 2 }}
                   />
@@ -327,7 +316,7 @@ export default function StatsPage() {
                   <span className="w-28 shrink-0 truncate text-sm font-medium">{t.tag}</span>
                   <span className="h-5 grow overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
                     <span
-                      className="block h-full rounded-full bg-gradient-to-r from-accent to-accent-soft"
+                      className="block h-full rounded-full bg-white/85"
                       style={{ width: `${Math.max(8, (t.count / maxTag) * 100)}%` }}
                     />
                   </span>
@@ -359,7 +348,7 @@ export default function StatsPage() {
                     </span>
                     <span className="h-5 grow overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
                       <span
-                        className="block h-full rounded-full bg-accent"
+                        className="block h-full rounded-full bg-white/85"
                         style={{ width: `${Math.max(4, pct)}%` }}
                       />
                     </span>

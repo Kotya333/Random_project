@@ -43,23 +43,20 @@ body {
 
 /* Обои под всем контентом: реальный элемент (не ::before), чтобы стекло
    видело цвета и сетку за собой и преломляло их. Чёрное + малиновые блики. */
+/* Плоский чёрный: без цветных бликов и градиентов. Тонкая моно-сетка
+   остаётся — стеклу есть что преломлять, но читается как текстура. */
 .wallpaper {
   background-color: #060608;
   background-image:
-    radial-gradient(60% 45% at 12% 8%, rgba(255, 45, 111, 0.4), transparent 62%),
-    radial-gradient(55% 42% at 88% 14%, rgba(225, 29, 100, 0.36), transparent 62%),
-    radial-gradient(55% 48% at 82% 88%, rgba(255, 133, 179, 0.28), transparent 62%),
-    radial-gradient(50% 44% at 15% 85%, rgba(122, 15, 56, 0.5), transparent 62%),
-    linear-gradient(165deg, #060608 0%, #17060f 55%, #220812 100%),
     repeating-linear-gradient(
       0deg,
       transparent 0 39px,
-      rgba(255, 255, 255, 0.045) 39px 40px
+      rgba(255, 255, 255, 0.028) 39px 40px
     ),
     repeating-linear-gradient(
       90deg,
       transparent 0 39px,
-      rgba(255, 255, 255, 0.045) 39px 40px
+      rgba(255, 255, 255, 0.028) 39px 40px
     );
 }
 
@@ -125,5 +122,5 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 /* Тонкий скроллбар */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 133, 179, 0.35) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
 }

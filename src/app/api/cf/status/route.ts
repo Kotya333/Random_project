@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { ImportedProblem } from "@/lib/cf";
+import { cfApi, type ImportedProblem } from "@/lib/cf";
 
 export const runtime = "nodejs";
 
@@ -33,26 +33,13 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const res = await fetch(
+    const raw = await cfApi<CfSubmission[]>(
       `https://codeforces.com/api/user.status?handle=${encodeURIComponent(
         handle
       )}&from=1&count=${count}`,
-      { next: { revalidate: 300 } }
+      300
     );
-    if (!res.ok) throw new Error(`Codeforces API: HTTP ${res.status}`);
-    const data = (await res.json()) as {
-      status: "OK" | "FAILED";
-      comment?: string;
-      result?: CfSubmission[];
-    };
-    if (data.status !== "OK") {
-      return NextResponse.json(
-        { error: `Codeforces: ${data.comment ?? "ошибка"}` },
-        { status: 404 }
-      );
-    }
-
-    const subs = (data.result ?? [])
+    const subs = raw
       .filter((s) => s.verdict === "OK" && s.problem?.index)
       .sort((a, b) => a.creationTimeSeconds - b.creationTimeSeconds);
 

@@ -88,7 +88,7 @@ function LoginInner() {
         <div className="flex flex-col items-center text-center">
           <span
             aria-hidden
-            className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent-soft font-mono text-sm font-bold text-white shadow-lg shadow-accent/30"
+            className="grid size-12 place-items-center rounded-2xl bg-accent font-mono text-sm font-bold text-white shadow-lg shadow-accent/30"
           >
             {"</>"}
           </span>
@@ -175,6 +175,7 @@ function LoginInner() {
             onAction={signIn}
             sweep={{
               from: "top",
+              colors: ["#3b0a1e", "#e11d64", "#ff2d6f", "#ff85b3"],
               change: () => {
                 router.push(next);
                 router.refresh();

@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   description:
     "Интерактивный дневник олимпиадного программирования: задачи Codeforces, туры, демки и прогресс к ВсОШ по информатике.",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/icons/icon-192.png",
+    apple: "/icons/apple-touch-icon.png",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
