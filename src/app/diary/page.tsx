@@ -46,7 +46,7 @@ export default function DiaryPage() {
       .select("*")
       .eq("user_id", user.id)
       .order("solved_at", { ascending: false })
-      .limit(1000);
+      .limit(5000);
     setProblems((data as ProblemRow[]) ?? []);
     setLoading(false);
   }, [supabase]);
@@ -71,7 +71,7 @@ export default function DiaryPage() {
     setCfBusy(true);
     setCfNote(null);
     try {
-      const res = await fetch(`/api/cf/status?handle=${encodeURIComponent(h)}&count=2000`);
+      const res = await fetch(`/api/cf/status?handle=${encodeURIComponent(h)}&count=10000`);
       const data = await res.json();
       if (!res.ok) {
         setCfNote(ruAuthError(String(data.error ?? "Не удалось получить посылки")));
@@ -118,7 +118,14 @@ export default function DiaryPage() {
         return;
       }
       setProblems((prev) => [...((inserted as ProblemRow[]) ?? []), ...prev]);
-      setCfNote(`Добавлено задач: ${fresh.length} ✓`);
+      // Показываем итог целиком: сколько уникальных AC у хэндла вообще
+      // (дубли по задаче не считаются — засчитывается первое AC), сколько
+      // уже было в дневнике, сколько добавлено сейчас.
+      const alreadyHad = items.length - fresh.length;
+      setCfNote(
+        `Добавлено: ${fresh.length} ✓ · всего уникальных решённых у хэндла: ${items.length}` +
+          (alreadyHad > 0 ? ` (уже было в дневнике: ${alreadyHad})` : "")
+      );
     } catch {
       setCfNote("Сеть недоступна — попробуй позже");
     } finally {
@@ -144,7 +151,9 @@ export default function DiaryPage() {
     const q = query.trim().toLowerCase();
 
     return bySource.filter((p) => {
-      if (new Date(p.solved_at + "T00:00:00") < since) return false;
+      // «Всё» — без нижней границы: since по умолчанию = сегодняшняя
+      // полночь, и без этой проверки старые задачи вылетали из списка.
+      if (period !== "all" && new Date(p.solved_at + "T00:00:00") < since) return false;
       if (verdict && p.verdict !== verdict) return false;
       if (minRating > 800 && (p.rating ?? 0) < minRating) return false;
       if (q && !p.name.toLowerCase().includes(q)) return false;

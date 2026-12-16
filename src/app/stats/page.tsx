@@ -84,7 +84,7 @@ export default function StatsPage() {
         .select("*")
         .eq("user_id", user.id)
         .order("solved_at", { ascending: false })
-        .limit(3000),
+        .limit(5000),
       supabase
         .from("events")
         .select("*")

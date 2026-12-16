@@ -60,11 +60,13 @@ npm run dev                  # http://localhost:3000
 1. Создай проект на [supabase.com](https://supabase.com) (Free вполне хватит).
 2. **SQL Editor** → вставь и выполни целиком файл [`supabase/schema.sql`](supabase/schema.sql)
    (таблицы `profiles`, `problems`, `events` + RLS + триггер профиля при регистрации).
-   *База уже создана раньше?* выполни по порядку миграции:
-   [`supabase/migrations/002_imported.sql`](supabase/migrations/002_imported.sql) (колонка `imported`) и
-   [`supabase/migrations/003_grants.sql`](supabase/migrations/003_grants.sql) —
-   явные права на таблицы: с 30.10.2026 Supabase не даёт их автоматически,
-   без них запросы падают с `permission denied for table`.
+   *База уже создана раньше?* выполни по порядку миграции (все идемпотентные):
+   - [`002_imported.sql`](supabase/migrations/002_imported.sql) — колонка `imported`;
+   - [`003_grants.sql`](supabase/migrations/003_grants.sql) — явные права на таблицы:
+     с 30.10.2026 Supabase не даёт их автоматически, без них — `permission denied for table`;
+   - [`004_profiles_repair.sql`](supabase/migrations/004_profiles_repair.sql) —
+     добавляет недостающие колонки `profiles` и сбрасывает кэш схемы PostgREST
+     (ошибка `could not find the 'goal' column ... in the schema cache`).
 3. **Project Settings → API** → скопируй `Project URL` и `anon public` ключ
    в `.env.local`:
 
