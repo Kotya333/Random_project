@@ -141,6 +141,7 @@ export default function ImportPage() {
       url: p.url,
       solved_at: p.solvedAt,
       note: null,
+      imported: true,
     }));
 
     const { error: insertError } = await supabase.from("problems").insert(rows);

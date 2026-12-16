@@ -29,7 +29,7 @@ function Logo() {
     <Link href="/" className="flex items-center gap-2.5" aria-label="На главную">
       <span
         aria-hidden
-        className="grid size-8 place-items-center rounded-[10px] bg-gradient-to-br from-accent to-accent-soft font-mono text-[11px] font-bold text-white shadow-md shadow-accent/30"
+        className="grid size-8 place-items-center rounded-[10px] bg-accent font-mono text-[11px] font-bold text-white shadow-md shadow-accent/30"
       >
         {"</>"}
       </span>

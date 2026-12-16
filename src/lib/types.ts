@@ -21,6 +21,7 @@ export type ProblemRow = {
   url: string | null;
   solved_at: string;
   note: string | null;
+  imported: boolean;
   created_at: string;
 };
 

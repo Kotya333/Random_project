@@ -35,6 +35,9 @@ create table if not exists public.problems (
   url text,
   solved_at date not null default current_date,
   note text,
+  -- true = импортировано с Codeforces по хэндлу (попадает в статистику,
+  -- но не в ручной дневник/стрик/цель); false = добавлено вручную
+  imported boolean not null default false,
   created_at timestamptz not null default now()
 );
 

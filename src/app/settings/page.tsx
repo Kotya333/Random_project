@@ -14,7 +14,8 @@ import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { AppFrame } from "@/components/app-frame";
 import { createClient } from "@/lib/supabase/client";
 import { useProfile } from "@/lib/use-profile";
-import type { CfUserInfo } from "@/lib/cf";
+import { normalizeCfHandle, type CfUserInfo } from "@/lib/cf";
+import { ruAuthError } from "@/lib/ru-auth-error";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -50,23 +51,62 @@ export default function SettingsPage() {
 
   async function linkCf() {
     setCfError(null);
-    const h = handle.trim();
-    if (!h) return;
-    const res = await fetch(`/api/cf/user?handle=${encodeURIComponent(h)}`);
-    const data = await res.json();
-    if (!res.ok) {
-      const msg = data.error ?? "Не удалось найти хэндл";
+    const h = normalizeCfHandle(handle);
+    if (!h) {
+      const msg = "Похоже, это не хэндл Codeforces: нужен ник или ссылка на профиль";
       setCfError(msg);
       throw new Error(msg);
     }
-    const info = data as CfUserInfo;
+
+    // 1) Основной путь: user.info (ранг, рейтинг, пик).
+    let info: CfUserInfo | null = null;
+    let lastError = "";
+    try {
+      const res = await fetch(`/api/cf/user?handle=${encodeURIComponent(h)}`);
+      const data = await res.json();
+      if (res.ok) info = data as CfUserInfo;
+      else lastError = String(data.error ?? "");
+    } catch {
+      lastError = "fetch failed";
+    }
+
+    // 2) Фолбэк: user.status (та же, что в импорте) — подтверждает, что хэндл живой,
+    //    даже если user.info временно недоступен (лимиты CF).
+    if (!info) {
+      try {
+        const res = await fetch(`/api/cf/status?handle=${encodeURIComponent(h)}&count=1`);
+        if (res.ok) {
+          info = {
+            handle: h,
+            rating: null,
+            maxRating: null,
+            rank: null,
+            maxRank: null,
+            contribution: 0,
+          };
+        } else {
+          const data = await res.json();
+          lastError = String(data.error || lastError);
+        }
+      } catch {
+        lastError = lastError || "fetch failed";
+      }
+    }
+
+    if (!info) {
+      const msg = ruAuthError(lastError || "Не удалось получить профиль Codeforces");
+      setCfError(msg);
+      throw new Error(msg);
+    }
+
     const { error } = await supabase
       .from("profiles")
       .update({ cf_handle: info.handle })
       .eq("id", profile!.id);
     if (error) {
-      setCfError(error.message);
-      throw new Error(error.message);
+      const msg = `Хэндл проверен, но не сохранился в профиль: ${error.message}`;
+      setCfError(msg);
+      throw new Error(msg);
     }
     setProfile({ ...profile!, cf_handle: info.handle });
     setCfInfo(info);
@@ -110,7 +150,7 @@ export default function SettingsPage() {
           <div className="flex items-center gap-4">
             <span
               aria-hidden
-              className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent-soft text-lg font-bold text-white shadow-lg shadow-accent/30"
+              className="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent text-lg font-bold text-white shadow-lg shadow-accent/30"
             >
               {(profile?.nickname ?? "?").slice(0, 1).toUpperCase()}
             </span>
@@ -172,7 +212,7 @@ export default function SettingsPage() {
                     setHandle(v);
                     setCfError(null);
                   }}
-                  placeholder="tourist"
+                  placeholder="tourist или ссылка на профиль"
                   aria-label="Хэндл Codeforces"
                   clearLabel="Очистить хэндл"
                   className="w-full"
@@ -184,7 +224,7 @@ export default function SettingsPage() {
                 className="bg-accent text-white"
                 pendingLabel="Проверяю…"
                 successLabel="Привязано"
-                errorLabel="Не найден"
+                errorLabel="Ошибка — смотри ниже"
                 onAction={linkCf}
               >
                 Привязать
