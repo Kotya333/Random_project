@@ -74,6 +74,7 @@ export function ActionBtn({
   variant = "primary",
   size = "lg",
   full,
+  disabled,
   className,
   children,
 }: {
@@ -85,6 +86,7 @@ export function ActionBtn({
   variant?: Variant;
   size?: Size;
   full?: boolean;
+  disabled?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -119,7 +121,7 @@ export function ActionBtn({
   return (
     <button
       type="button"
-      disabled={state === "pending"}
+      disabled={disabled || state === "pending"}
       onClick={() => void run()}
       className={btnClass({ variant, size, full, className })}
     >
