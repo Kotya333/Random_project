@@ -36,7 +36,7 @@ function Ring({ value, children }: { value: number; children: React.ReactNode })
         aria-hidden
         className="absolute inset-0 rounded-full"
         style={{
-          background: `conic-gradient(#0a84ff ${pct * 100}%, rgba(128,128,128,0.25) 0)`,
+          background: `conic-gradient(#ff2d6f ${pct * 100}%, rgba(128,128,128,0.25) 0)`,
           maskImage: hole,
           WebkitMaskImage: hole,
         }}
@@ -61,19 +61,19 @@ function TourCountdown({ endsAt, onDone }: { endsAt: string; onDone: () => void 
 
   return (
     <div className="panel mb-5 flex items-center gap-4 p-4">
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400">
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent/15 text-accent">
         <HugeiconsIcon icon={AlarmClockIcon} className="size-5" />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">Виртуальный тур ВсОШ идёт</p>
         <p className="muted text-xs">Осталось до конца (5 часов)</p>
       </div>
-      <span className="text-2xl font-bold tabular-nums text-blue-600 dark:text-blue-400">
+      <span className="text-2xl font-bold tabular-nums text-accent">
         {left}
       </span>
       <Link
         href="/contests"
-        className="muted shrink-0 text-sm font-medium hover:text-blue-600"
+        className="muted shrink-0 text-sm font-medium hover:text-accent"
       >
         Завершить →
       </Link>
@@ -167,7 +167,7 @@ export default function DashboardPage() {
               </Ring>
               <div>
                 <p className="flex items-center gap-1.5 text-sm font-semibold">
-                  <HugeiconsIcon icon={Target01Icon} className="size-4 text-blue-500" />
+                  <HugeiconsIcon icon={Target01Icon} className="size-4 text-accent" />
                   К ВсОШ
                 </p>
                 <p className="muted mt-1 text-xs leading-snug">
@@ -203,12 +203,12 @@ export default function DashboardPage() {
           <section className="mt-5">
             <div className="mb-2.5 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-base font-semibold">
-                <HugeiconsIcon icon={Book02Icon} className="size-5 text-blue-500" />
+                <HugeiconsIcon icon={Book02Icon} className="size-5 text-accent" />
                 Свежие решения
               </h2>
               <Link
                 href="/diary"
-                className="muted flex items-center gap-1 text-sm font-medium hover:text-blue-600 dark:hover:text-blue-400"
+                className="muted flex items-center gap-1 text-sm font-medium hover:text-accent dark:hover:text-accent"
               >
                 Весь дневник <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
               </Link>
@@ -221,7 +221,7 @@ export default function DashboardPage() {
                     Пока пусто. Запиши первую решённую задачу — она подтянется по ссылке
                     с Codeforces.
                   </p>
-                  <GlassButton asChild size="md" material="tinted" className="bg-blue-600 text-white">
+                  <GlassButton asChild size="md" material="tinted" className="bg-accent text-white">
                     <Link href="/diary/new">Добавить задачу</Link>
                   </GlassButton>
                 </div>
@@ -240,12 +240,12 @@ export default function DashboardPage() {
             <section className="mt-5">
               <div className="mb-2.5 flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-base font-semibold">
-                  <HugeiconsIcon icon={TrophyIcon} className="size-5 text-fuchsia-500" />
+                  <HugeiconsIcon icon={TrophyIcon} className="size-5 text-accent" />
                   Туры и олимпиады
                 </h2>
                 <Link
                   href="/contests"
-                  className="muted flex items-center gap-1 text-sm font-medium hover:text-blue-600 dark:hover:text-blue-400"
+                  className="muted flex items-center gap-1 text-sm font-medium hover:text-accent dark:hover:text-accent"
                 >
                   Все <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
                 </Link>

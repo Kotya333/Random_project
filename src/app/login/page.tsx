@@ -88,7 +88,7 @@ function LoginInner() {
         <div className="flex flex-col items-center text-center">
           <span
             aria-hidden
-            className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-fuchsia-500 font-mono text-sm font-bold text-white shadow-lg shadow-sky-500/30"
+            className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent-soft font-mono text-sm font-bold text-white shadow-lg shadow-accent/30"
           >
             {"</>"}
           </span>
@@ -169,7 +169,7 @@ function LoginInner() {
           <GlassActionButton
             size="lg"
             material="tinted"
-            className="mt-1 w-full bg-blue-600 text-white"
+            className="mt-1 w-full bg-accent text-white"
             pendingLabel="Входим…"
             errorLabel="Не получилось — повтори"
             onAction={signIn}
@@ -189,7 +189,7 @@ function LoginInner() {
           Ещё нет аккаунта?{" "}
           <Link
             href="/register"
-            className="font-semibold text-blue-600 dark:text-blue-400"
+            className="font-semibold text-accent"
           >
             Регистрация
           </Link>

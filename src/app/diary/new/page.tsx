@@ -12,6 +12,7 @@ import { AppFrame } from "@/components/app-frame";
 import { createClient } from "@/lib/supabase/client";
 import { cfProblemUrl, parseCfRef, type CfProblemInfo } from "@/lib/cf";
 import { ratingClass } from "@/lib/cf-colors";
+import { ruAuthError } from "@/lib/ru-auth-error";
 import { VERDICTS } from "@/lib/types";
 
 type FetchState = "idle" | "loading" | "found" | "notfound" | "manual";
@@ -55,9 +56,8 @@ export default function NewProblemPage() {
       const res = await fetch(`/api/cf/problem?url=${encodeURIComponent(url)}`);
       const data = await res.json();
       if (!res.ok) {
-        // Не ссылка — пробуем короткую запись вручную (сервер тоже парсит).
         setFetchState("manual");
-        setFetchError(data.error ?? "Не удалось подтянуть задачу");
+        setFetchError(ruAuthError(data.error ?? "Не удалось подтянуть задачу"));
         return;
       }
       const info = data as CfProblemInfo;
@@ -160,7 +160,7 @@ export default function NewProblemPage() {
             <GlassButton
               size="lg"
               material="tinted"
-              className="bg-blue-600 text-white sm:w-auto"
+              className="bg-accent text-white sm:w-auto"
               disabled={fetchState === "loading"}
               onClick={() => void fetchProblem()}
             >
@@ -297,7 +297,7 @@ export default function NewProblemPage() {
           <GlassActionButton
             size="lg"
             material="tinted"
-            className="w-full bg-blue-600 text-white"
+            className="w-full bg-accent text-white"
             pendingLabel="Сохраняю…"
             successLabel="Сохранено"
             errorLabel="Не вышло — повтори"

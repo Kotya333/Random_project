@@ -29,7 +29,7 @@ function Logo() {
     <Link href="/" className="flex items-center gap-2.5" aria-label="На главную">
       <span
         aria-hidden
-        className="grid size-8 place-items-center rounded-[10px] bg-gradient-to-br from-sky-500 to-fuchsia-500 font-mono text-[11px] font-bold text-white shadow-md shadow-sky-500/30"
+        className="grid size-8 place-items-center rounded-[10px] bg-gradient-to-br from-accent to-accent-soft font-mono text-[11px] font-bold text-white shadow-md shadow-accent/30"
       >
         {"</>"}
       </span>
@@ -42,7 +42,7 @@ function tabClass(active: boolean) {
   return [
     "flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 pt-1.5 pb-1 text-[10px] font-medium transition-colors",
     active
-      ? "text-blue-600 dark:text-blue-400"
+      ? "text-accent"
       : "text-neutral-500 dark:text-neutral-400",
   ].join(" ");
 }
@@ -94,7 +94,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
               className={[
                 "grid size-9 place-items-center rounded-full transition-colors",
                 pathname === "/settings"
-                  ? "bg-white text-blue-600 shadow-sm dark:bg-white/15 dark:text-blue-400"
+                  ? "bg-white text-accent shadow-sm dark:bg-white/15 dark:text-accent"
                   : "text-neutral-500 hover:bg-white/60 dark:text-neutral-400 dark:hover:bg-white/10",
               ].join(" ")}
             >
@@ -117,7 +117,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
             size="lg"
             material="tinted"
             aria-label="Быстро записать решённую задачу"
-            className="size-14 rounded-full bg-blue-600 !px-0 text-white shadow-lg shadow-blue-600/40"
+            className="size-14 rounded-full bg-accent !px-0 text-white shadow-lg shadow-accent/40"
           >
             <Link href="/diary/new">
               <HugeiconsIcon icon={PlusIcon} />

@@ -110,7 +110,7 @@ export default function SettingsPage() {
           <div className="flex items-center gap-4">
             <span
               aria-hidden
-              className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-fuchsia-500 text-lg font-bold text-white shadow-lg shadow-sky-500/30"
+              className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent-soft text-lg font-bold text-white shadow-lg shadow-accent/30"
             >
               {(profile?.nickname ?? "?").slice(0, 1).toUpperCase()}
             </span>
@@ -148,7 +148,7 @@ export default function SettingsPage() {
                   href={`https://codeforces.com/profile/${profile.cf_handle}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="muted ml-auto text-xs font-medium text-blue-600 dark:text-blue-400"
+                  className="muted ml-auto text-xs font-medium text-accent"
                 >
                   Профиль ↗
                 </a>
@@ -181,7 +181,7 @@ export default function SettingsPage() {
               <GlassActionButton
                 size="lg"
                 material="tinted"
-                className="bg-blue-600 text-white"
+                className="bg-accent text-white"
                 pendingLabel="Проверяю…"
                 successLabel="Привязано"
                 errorLabel="Не найден"
@@ -225,7 +225,7 @@ export default function SettingsPage() {
             <GlassButton
               size="lg"
               material="tinted"
-              className="bg-blue-600 text-white"
+              className="bg-accent text-white"
               onClick={() => void saveGoal()}
             >
               {savedGoal ? "Сохранено ✓" : "Сохранить"}
