@@ -15,7 +15,6 @@ import { AppFrame } from "@/components/app-frame";
 import { createClient } from "@/lib/supabase/client";
 import { useProfile } from "@/lib/use-profile";
 import { normalizeCfHandle, type CfUserInfo } from "@/lib/cf";
-import { ruAuthError } from "@/lib/ru-auth-error";
 
 function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -29,14 +28,16 @@ function InfoRow({ label, children }: { label: string; children: React.ReactNode
 export default function SettingsPage() {
   const router = useRouter();
   const supabase = createClient();
-  const { profile, setProfile, loading } = useProfile();
+  const { profile, setProfile, loading, error: profileError, reload } = useProfile();
 
   const [email, setEmail] = useState<string | null>(null);
   const [handle, setHandle] = useState("");
   const [cfInfo, setCfInfo] = useState<CfUserInfo | null>(null);
   const [cfError, setCfError] = useState<string | null>(null);
+  const [cfWarn, setCfWarn] = useState<string | null>(null);
   const [goal, setGoal] = useState<string>("300");
   const [savedGoal, setSavedGoal] = useState(false);
+  const [goalError, setGoalError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
@@ -71,83 +72,150 @@ export default function SettingsPage() {
       .catch(() => {});
   }, [profile?.cf_handle]);
 
+  /** Описание ответа для диагностики: «текст ошибки (HTTP xxx)». */
+  async function describeRes(res: Response): Promise<string> {
+    try {
+      const d = (await res.json()) as { error?: string };
+      if (d && d.error) return `${d.error} (HTTP ${res.status})`;
+    } catch {
+      /* не JSON */
+    }
+    return `HTTP ${res.status}`;
+  }
+
+  function describeEx(e: unknown): string {
+    return e instanceof Error ? e.message : String(e);
+  }
+
+  /** Сохранение хэндла в профиль: ловим И error-объект, И сетевой reject. */
+  async function doUpdate(cfHandle: string | null) {
+    if (!profile) throw new Error("Профиль ещё не загрузился — обнови страницу и повтори");
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ cf_handle: cfHandle })
+        .eq("id", profile.id);
+      if (error) throw new Error(error.message);
+    } catch (e) {
+      throw new Error(`Не сохранилось в профиль Supabase: ${describeEx(e)}`);
+    }
+    setProfile({ ...profile, cf_handle: cfHandle });
+  }
+
   /** Привязка хэндла.
-   *  Валидация идёт через /api/cf/status — ТОТ ЖЕ запрос, что использует
-   *  импорт в дневнике (та же ссылка → на Vercel отдаётся из кэша),
-   *  поэтому «в дневнике работает, тут — нет» больше невозможно.
-   *  user.info добираем сверху для рейтинга/ранга, его отказ — не критичен. */
+   *  Воронка: каждая ошибка уходит наверх ОДНИМ сообщением (cfError),
+   *  поэтому «Ошибка — смотри ниже» никогда не бывает без текста ниже.
+   *  Проба 1 — /api/cf/status (тот же запрос, что в импорте дневника),
+   *  проба 2 — /api/cf/user. Если обе упали из-за сервера/сети/лимитов CF —
+   *  всё равно привязываем, но с предупреждением (ник не найден = блокируем). */
   async function linkCf() {
     setCfError(null);
+    setCfWarn(null);
+    try {
+      const warn = await linkInner();
+      if (warn) setCfWarn(warn);
+    } catch (e) {
+      const msg = describeEx(e) || "Неизвестная ошибка привязки — попробуй ещё раз";
+      setCfError(msg);
+      console.error("linkCf:", e);
+      throw e;
+    }
+  }
+
+  async function linkInner(): Promise<string | undefined> {
+    if (!profile) {
+      throw new Error("Профиль ещё не загрузился — обнови страницу и повтори");
+    }
     const h = normalizeCfHandle(handle);
     if (!h) {
-      const msg = "Похоже, это не хэндл Codeforces: нужен ник или ссылка на профиль";
-      setCfError(msg);
-      throw new Error(msg);
+      throw new Error("Похоже, это не хэндл Codeforces: нужен ник или ссылка на профиль");
     }
 
-    const statusUrl = `/api/cf/status?handle=${encodeURIComponent(h)}&count=500`;
-    let statusError = "";
+    const fails: string[] = [];
     let ok = false;
+    let info: CfUserInfo | null = null;
+
+    // Проба 1 — валидация тем же запросом, что и импорт в дневнике.
     try {
-      const res = await fetch(statusUrl);
+      const res = await fetch(`/api/cf/status?handle=${encodeURIComponent(h)}&count=500`);
       if (res.ok) ok = true;
-      else statusError = String((await res.json()).error ?? "");
-    } catch {
-      statusError = "fetch failed";
-    }
-    if (!ok) {
-      const msg = ruAuthError(statusError || "Не удалось проверить хэндл у Codeforces");
-      setCfError(msg);
-      throw new Error(msg);
+      else fails.push(await describeRes(res));
+    } catch (e) {
+      fails.push(describeEx(e));
     }
 
-    // Обогащение: рейтинг и ранг. Отказ — не беда, привязываемся всё равно.
-    let info: CfUserInfo = {
-      handle: h,
-      rating: null,
-      maxRating: null,
-      rank: null,
-      maxRank: null,
-      contribution: 0,
-    };
+    // Проба 2 — user.info: и запасной путь, и источник ранга/рейтинга.
     try {
       const res = await fetch(`/api/cf/user?handle=${encodeURIComponent(h)}`);
-      if (res.ok) info = (await res.json()) as CfUserInfo;
-    } catch {
-      /* без ранга */
+      if (res.ok) {
+        const parsed = (await res.json()) as Partial<CfUserInfo>;
+        info = {
+          handle: parsed.handle ?? h,
+          rating: parsed.rating ?? null,
+          maxRating: parsed.maxRating ?? null,
+          rank: parsed.rank ?? null,
+          maxRank: parsed.maxRank ?? null,
+          contribution: parsed.contribution ?? 0,
+        };
+        ok = true;
+      } else {
+        fails.push(await describeRes(res));
+      }
+    } catch (e) {
+      fails.push(describeEx(e));
     }
 
-    const { error } = await supabase
-      .from("profiles")
-      .update({ cf_handle: info.handle })
-      .eq("id", profile!.id);
-    if (error) {
-      const msg = `Хэндл проверен, но не сохранился в профиль: ${error.message}`;
-      setCfError(msg);
-      throw new Error(msg);
+    if (!ok) {
+      const detail = fails.join(" · ");
+      // CF чётко сказал «нет такого юзера» — настоящая ошибка ввода.
+      if (/not found|does not exist|no such|не найден/i.test(detail)) {
+        throw new Error(`Ник Codeforces «${h}» не найден — проверь написание`);
+      }
+      // Сервер/сеть/лимиты — не виноват юзер: привязываем с предупреждением.
+      const finalHandle = h;
+      await doUpdate(finalHandle);
+      setCfInfo(null);
+      return `Codeforces сейчас недоступен (${detail}). Хэндл сохранён без проверки — импорт покажет, если ник не тот.`;
     }
-    setProfile({ ...profile!, cf_handle: info.handle });
-    setCfInfo(info);
+
+    const finalHandle = info?.handle ?? h;
+    await doUpdate(finalHandle);
+    if (info) setCfInfo(info);
+    return undefined;
   }
 
   async function unlinkCf() {
     setCfError(null);
-    await supabase
-      .from("profiles")
-      .update({ cf_handle: null })
-      .eq("id", profile!.id);
-    setProfile({ ...profile!, cf_handle: null });
+    setCfWarn(null);
+    try {
+      await doUpdate(null);
+    } catch (e) {
+      setCfError(describeEx(e));
+      throw e;
+    }
     setCfInfo(null);
     setHandle("");
   }
 
   async function saveGoal() {
-    const g = Number(goal);
-    if (!g || g < 10) return;
-    await supabase.from("profiles").update({ goal: g }).eq("id", profile!.id);
-    setProfile({ ...profile!, goal: g });
-    setSavedGoal(true);
-    setTimeout(() => setSavedGoal(false), 2000);
+    setGoalError(null);
+    try {
+      if (!profile) throw new Error("Профиль ещё не загрузился — обнови страницу");
+      const g = Number(goal);
+      if (!g || g < 10) throw new Error("Цель — число от 10");
+      const { error } = await supabase
+        .from("profiles")
+        .update({ goal: g })
+        .eq("id", profile.id);
+      if (error) throw new Error(`Не сохранилось: ${error.message}`);
+      setProfile({ ...profile, goal: g });
+      setSavedGoal(true);
+      setTimeout(() => setSavedGoal(false), 2000);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setGoalError(msg);
+      throw e;
+    }
   }
 
   async function signOut() {
@@ -225,7 +293,17 @@ export default function SettingsPage() {
             Хэндл из профиля нужен для импорта задач и графика рейтинга.
           </p>
 
-          {profile?.cf_handle ? (
+          {!loading && !profile ? (
+            <div className="flex flex-col items-start gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3.5">
+              <p className="text-sm font-medium text-rose-300">
+                Профиль не загрузился
+                {profileError ? `: ${profileError}` : ""} — привязка недоступна.
+              </p>
+              <Btn size="sm" variant="ghost" onClick={() => void reload()}>
+                Загрузить профиль заново
+              </Btn>
+            </div>
+          ) : profile?.cf_handle ? (
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2.5">
                 <span className="text-sm font-semibold">{profile.cf_handle}</span>
@@ -278,7 +356,14 @@ export default function SettingsPage() {
             </div>
           )}
           {cfError && (
-            <p className="mt-3 text-sm font-medium text-rose-400">{cfError}</p>
+            <p className="mt-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2.5 text-sm font-medium text-rose-300">
+              {cfError}
+            </p>
+          )}
+          {cfWarn && !cfError && (
+            <p className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm font-medium text-amber-300">
+              {cfWarn}
+            </p>
           )}
         </section>
 
@@ -306,6 +391,7 @@ export default function SettingsPage() {
             <ActionBtn
               variant="primary"
               size="lg"
+              disabled={!profile}
               pendingLabel="Сохраняю…"
               successLabel="Сохранено"
               onAction={saveGoal}
@@ -313,6 +399,11 @@ export default function SettingsPage() {
               {savedGoal ? "Сохранено ✓" : "Сохранить"}
             </ActionBtn>
           </div>
+          {goalError && (
+            <p className="mt-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2.5 text-sm font-medium text-rose-300">
+              {goalError}
+            </p>
+          )}
         </section>
 
         {/* PWA-подсказка */}
