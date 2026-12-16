@@ -163,3 +163,15 @@ export async function fetchCfRatingHistory(handle: string): Promise<CfRatingPoin
     newRating: r.newRating,
   }));
 }
+
+/** Задача для импорта из посылок Codeforces (/api/cf/status). */
+export type ImportedProblem = {
+  contestId: number;
+  index: string;
+  name: string;
+  rating: number | null;
+  tags: string[];
+  url: string;
+  /** YYYY-MM-DD (UTC) */
+  solvedAt: string;
+};

@@ -73,7 +73,7 @@ export default function RegisterPage() {
         <div className="flex flex-col items-center text-center">
           <span
             aria-hidden
-            className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-fuchsia-500 font-mono text-sm font-bold text-white shadow-lg shadow-sky-500/30"
+            className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent-soft font-mono text-sm font-bold text-white shadow-lg shadow-accent/30"
           >
             {"</>"}
           </span>
@@ -160,7 +160,7 @@ export default function RegisterPage() {
           <GlassActionButton
             size="lg"
             material="tinted"
-            className="mt-1 w-full bg-blue-600 text-white"
+            className="mt-1 w-full bg-accent text-white"
             pendingLabel="Создаём аккаунт…"
             successLabel={emailSent ? "Письмо отправлено" : "Готово"}
             errorLabel="Не получилось — повтори"
@@ -172,7 +172,7 @@ export default function RegisterPage() {
 
         <p className="muted mt-6 text-center text-sm">
           Уже есть аккаунт?{" "}
-          <Link href="/login" className="font-semibold text-blue-600 dark:text-blue-400">
+          <Link href="/login" className="font-semibold text-accent">
             Войти
           </Link>
         </p>

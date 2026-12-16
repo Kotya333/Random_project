@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -38,18 +38,20 @@ import {
 
 const TOOLTIP = {
   contentStyle: {
-    background: "rgba(17, 22, 38, 0.92)",
-    border: "1px solid rgba(255,255,255,0.12)",
+    background: "rgba(12, 8, 11, 0.95)",
+    border: "1px solid rgba(255, 45, 111, 0.4)",
     borderRadius: 12,
     color: "#fff",
     fontSize: 12,
     padding: "6px 10px",
+    boxShadow: "0 8px 24px rgba(255, 45, 111, 0.15)",
   },
-  labelStyle: { color: "rgba(255,255,255,0.7)" },
-  cursor: { fill: "rgba(128,128,128,0.12)" },
+  labelStyle: { color: "rgba(255, 133, 179, 0.9)" },
+  cursor: { fill: "rgba(255, 45, 111, 0.08)" },
 };
 
-const AXIS_TICK = { fill: "rgba(140,145,160,1)", fontSize: 10 };
+const AXIS_TICK = { fill: "rgba(255, 175, 205, 0.75)", fontSize: 10 };
+const GRID = "rgba(255, 255, 255, 0.1)";
 
 function SectionTitle({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -152,14 +154,14 @@ export default function StatsPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <GlassCard className="p-4">
           <p className="muted flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide">
-            <HugeiconsIcon icon={Target01Icon} className="size-3.5 text-blue-500" />
+            <HugeiconsIcon icon={Target01Icon} className="size-3.5 text-accent" />
             Всего
           </p>
           <p className="mt-1.5 text-3xl font-bold tabular-nums">{problems.length}</p>
         </GlassCard>
         <GlassCard className="p-4">
           <p className="muted text-xs font-semibold uppercase tracking-wide">Средний</p>
-          <p className="mt-1.5 text-3xl font-bold tabular-nums text-blue-500">
+          <p className="mt-1.5 text-3xl font-bold tabular-nums text-accent">
             {avg ?? "—"}
           </p>
         </GlassCard>
@@ -180,17 +182,17 @@ export default function StatsPage() {
 
       {/* Распределение по рейтингам */}
       <section className="panel mt-4 p-4">
-        <SectionTitle icon={<HugeiconsIcon icon={ChartLineData01Icon} className="size-5 text-blue-500" />}>
+        <SectionTitle icon={<HugeiconsIcon icon={ChartLineData01Icon} className="size-5 text-accent" />}>
           Распределение по рейтингам
         </SectionTitle>
         <div className="h-52 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={dist} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,128,128,0.18)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
               <XAxis dataKey="label" tick={AXIS_TICK} interval={1} axisLine={false} tickLine={false} />
               <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
               <Tooltip {...TOOLTIP} />
-              <Bar dataKey="count" name="Задач" radius={[4, 4, 0, 0]}>
+              <Bar dataKey="count" name="Задач" radius={[5, 5, 0, 0]}>
                 {dist.map((d) => (
                   <Cell
                     key={d.label}
@@ -211,11 +213,17 @@ export default function StatsPage() {
         <div className="h-44 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={weekly} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,128,128,0.18)" vertical={false} />
+              <defs>
+                <linearGradient id="rasp" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#ff85b3" />
+                  <stop offset="100%" stopColor="#e11d64" />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
               <XAxis dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} interval={1} />
               <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
               <Tooltip {...TOOLTIP} />
-              <Bar dataKey="count" name="Задач" fill="#0a84ff" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="count" name="Задач" fill="url(#rasp)" radius={[5, 5, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -223,13 +231,13 @@ export default function StatsPage() {
 
       {/* Рейтинг Codeforces */}
       <section className="panel mt-4 p-4">
-        <SectionTitle icon={<HugeiconsIcon icon={ChartLineData01Icon} className="size-5 text-fuchsia-500" />}>
+        <SectionTitle icon={<HugeiconsIcon icon={ChartLineData01Icon} className="size-5 text-accent" />}>
           Рейтинг Codeforces
         </SectionTitle>
         {!profile?.cf_handle ? (
           <p className="muted py-6 text-center text-sm">
             Хэндл не привязан. Сделай это в{" "}
-            <a href="/settings" className="font-semibold text-blue-600 dark:text-blue-400">
+            <a href="/settings" className="font-semibold text-accent">
               настройках
             </a>{" "}
             — и здесь появится график рейтинга.
@@ -258,8 +266,14 @@ export default function StatsPage() {
             )}
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={cfHistory} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,128,128,0.18)" />
+                <AreaChart data={cfHistory} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="raspArea" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#ff2d6f" stopOpacity={0.5} />
+                      <stop offset="100%" stopColor="#ff2d6f" stopOpacity={0.03} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
                   <XAxis
                     dataKey="time"
                     type="number"
@@ -281,16 +295,17 @@ export default function StatsPage() {
                       new Date(Number(t)).toLocaleDateString("ru-RU")
                     }
                   />
-                  <Line
+                  <Area
                     type="monotone"
                     dataKey="newRating"
                     name="Рейтинг"
-                    stroke="#bf5af2"
+                    stroke="#ff2d6f"
                     strokeWidth={2.5}
+                    fill="url(#raspArea)"
                     dot={false}
-                    activeDot={{ r: 4 }}
+                    activeDot={{ r: 4, fill: "#ff2d6f", stroke: "#fff", strokeWidth: 2 }}
                   />
-                </LineChart>
+                </AreaChart>
               </ResponsiveContainer>
             </div>
           </>
@@ -312,7 +327,7 @@ export default function StatsPage() {
                   <span className="w-28 shrink-0 truncate text-sm font-medium">{t.tag}</span>
                   <span className="h-5 grow overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
                     <span
-                      className="block h-full rounded-full bg-gradient-to-r from-sky-500 to-fuchsia-500"
+                      className="block h-full rounded-full bg-gradient-to-r from-accent to-accent-soft"
                       style={{ width: `${Math.max(8, (t.count / maxTag) * 100)}%` }}
                     />
                   </span>
@@ -344,7 +359,7 @@ export default function StatsPage() {
                     </span>
                     <span className="h-5 grow overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
                       <span
-                        className="block h-full rounded-full bg-blue-500"
+                        className="block h-full rounded-full bg-accent"
                         style={{ width: `${Math.max(4, pct)}%` }}
                       />
                     </span>

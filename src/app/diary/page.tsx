@@ -91,12 +91,20 @@ export default function DiaryPage() {
             {loading ? "Загрузка…" : `${filtered.length} из ${problems.length} задач`}
           </p>
         </div>
-        <Link
-          href="/diary/new"
-          className="rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-blue-600/30 active:scale-95"
-        >
-          + Записать
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/diary/import"
+            className="rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-2 text-sm font-semibold text-foreground shadow-sm active:scale-95"
+          >
+            ⇄ Импорт CF
+          </Link>
+          <Link
+            href="/diary/new"
+            className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-md shadow-accent/30 active:scale-95"
+          >
+            + Записать
+          </Link>
+        </div>
       </div>
 
       {/* Фильтры */}
@@ -149,7 +157,7 @@ export default function DiaryPage() {
               step={100}
               value={minRating}
               onChange={setMinRating}
-              color="#0a84ff"
+              color="#ff2d6f"
             />
           </div>
         </div>
@@ -169,7 +177,7 @@ export default function DiaryPage() {
             {problems.length === 0 && (
               <Link
                 href="/diary/new"
-                className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/30"
+                className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-accent/30"
               >
                 Первая запись
               </Link>

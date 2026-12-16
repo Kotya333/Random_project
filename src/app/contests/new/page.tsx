@@ -254,14 +254,14 @@ export default function NewEventPage() {
               <p className="muted flex items-center gap-2 text-sm">
                 <HugeiconsIcon
                   icon={AlarmClockIcon}
-                  className="size-4 text-blue-500"
+                  className="size-4 text-accent"
                 />
                 Старт запустит 5 часов реального времени. Свайп — чтобы случайно не
                 нажать.
               </p>
               <GlassSlideToConfirm
                 size="lg"
-                fillClassName="bg-blue-600 text-white"
+                fillClassName="bg-accent text-white"
                 pendingLabel="Стартую"
                 successLabel="Тур идёт"
                 onConfirm={startVirtualTour}
@@ -278,7 +278,7 @@ export default function NewEventPage() {
             <GlassActionButton
               size="lg"
               material="tinted"
-              className="w-full bg-blue-600 text-white"
+              className="w-full bg-accent text-white"
               pendingLabel="Сохраняю…"
               successLabel="Сохранено"
               errorLabel="Не вышло — повтори"
@@ -290,7 +290,7 @@ export default function NewEventPage() {
 
           <Link
             href="/contests"
-            className="muted mx-auto text-sm font-medium hover:text-blue-600 dark:hover:text-blue-400"
+            className="muted mx-auto text-sm font-medium hover:text-accent dark:hover:text-accent"
           >
             Отмена
           </Link>

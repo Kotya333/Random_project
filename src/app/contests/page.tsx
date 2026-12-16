@@ -35,14 +35,14 @@ function TourBanner({
   return (
     <div className="panel mb-5 p-4">
       <div className="flex items-center gap-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent/15 text-accent">
           <HugeiconsIcon icon={AlarmClockIcon} className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{tour.title}</p>
           <p className="muted text-xs">Виртуальный тур ВсОШ · осталось</p>
         </div>
-        <span className="text-2xl font-bold tabular-nums text-blue-600 dark:text-blue-400">
+        <span className="text-2xl font-bold tabular-nums text-accent">
           {left}
         </span>
       </div>
@@ -113,7 +113,7 @@ export default function ContestsPage() {
         </div>
         <Link
           href="/contests/new"
-          className="rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-blue-600/30 active:scale-95"
+          className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-md shadow-accent/30 active:scale-95"
         >
           + Событие
         </Link>
@@ -131,7 +131,7 @@ export default function ContestsPage() {
             asChild
             size="md"
             material="tinted"
-            className="bg-blue-600 text-white"
+            className="bg-accent text-white"
           >
             <Link href="/contests/new">Создать событие</Link>
           </GlassButton>
@@ -146,7 +146,7 @@ export default function ContestsPage() {
                 className={[
                   "chip shrink-0",
                   e.kind === "vsh5"
-                    ? "bg-blue-500/15 text-blue-600 dark:text-blue-400"
+                    ? "bg-accent/15 text-accent"
                     : "",
                 ].join(" ")}
               >
@@ -193,7 +193,7 @@ export default function ContestsPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Открыть страницу события"
-                  className="muted shrink-0 hover:text-blue-600"
+                  className="muted shrink-0 hover:text-accent"
                 >
                   <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
                 </a>
