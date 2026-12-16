@@ -43,7 +43,7 @@ export default function SettingsPage() {
   useEffect(() => {
     if (profile) {
       setHandle(profile.cf_handle ?? "");
-      setGoal(String(profile.goal));
+      setGoal(String(profile.goal ?? 300));
     }
   }, [profile]);
 
@@ -411,6 +411,15 @@ export default function SettingsPage() {
           {goalError && (
             <p className="mt-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2.5 text-sm font-medium text-rose-300">
               {goalError}
+            </p>
+          )}
+          {goalError?.includes("schema cache") && (
+            <p className="mt-2 text-sm text-rose-200/90">
+              Фикс: выполни в SQL Editor Supabase файл{" "}
+              <code className="rounded bg-black/30 px-1.5 py-0.5">
+                supabase/migrations/004_profiles_repair.sql
+              </code>{" "}
+              — он добавит колонку и сбросит кэш схемы.
             </p>
           )}
         </section>

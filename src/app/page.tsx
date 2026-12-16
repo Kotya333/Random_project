@@ -106,7 +106,7 @@ export default function DashboardPage() {
         .select("*")
         .eq("user_id", user.id)
         .order("solved_at", { ascending: false })
-        .limit(500),
+        .limit(2000),
       supabase
         .from("events")
         .select("*")

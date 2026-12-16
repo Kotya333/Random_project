@@ -25,7 +25,7 @@ type CfSubmission = {
 export async function GET(req: NextRequest) {
   const handle = (req.nextUrl.searchParams.get("handle") ?? "").trim();
   const count = Math.min(
-    2000,
+    10000,
     Math.max(50, Number(req.nextUrl.searchParams.get("count") ?? 500) || 500)
   );
   if (!handle) {
