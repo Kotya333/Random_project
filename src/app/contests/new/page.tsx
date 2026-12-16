@@ -3,15 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { AlarmClockIcon } from "@hugeicons/core-free-icons";
-import {
-  GlassActionButton,
-  GlassSlideToConfirm,
-} from "@/components/liquid-glass";
-import { GlassInput, GlassInputError } from "@/components/liquid-glass/glass-input";
-import { GlassSelect } from "@/components/liquid-glass/glass-select";
+import { ActionBtn, Area, Field, Input, Select, SlideConfirm, inputCls } from "@/components/ui";
 import { AppFrame } from "@/components/app-frame";
 import { createClient } from "@/lib/supabase/client";
 import type { EventKind } from "@/lib/types";
@@ -107,27 +101,23 @@ export default function NewEventPage() {
         </p>
 
         <div className="panel mt-5 flex flex-col gap-4 p-4">
-          <GlassSelect
+          <Select
             label="Тип события"
             className="w-full"
             options={KIND_OPTIONS}
             value={kind}
-            onValueChange={(v) => v && setKind(v as EventKind)}
+            onChange={(v) => v && setKind(v as EventKind)}
             name="kind"
           />
 
           <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="contents">
-            <Field name="title">
-              <FieldLabel>Название</FieldLabel>
-              <GlassInput
-                size="lg"
+            <Field label="Название" htmlFor="title" hint="Без названия не сохранить">
+              <Input
+                id="title"
                 name="title"
                 required
                 placeholder="Codeforces Round 918 (Div. 4)"
-                clearLabel="Очистить название"
-                className="w-full"
               />
-              <GlassInputError match="valueMissing">Без названия не сохранить</GlassInputError>
             </Field>
 
             <div>
@@ -137,7 +127,7 @@ export default function NewEventPage() {
                 name="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="h-12 w-full rounded-xl border border-black/10 bg-white/70 px-3 text-[15px] text-neutral-900 outline-none backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white"
+                className={inputCls()}
               />
             </div>
 
@@ -146,28 +136,24 @@ export default function NewEventPage() {
                 <p className="muted mb-2 text-xs font-semibold uppercase tracking-wide">
                   Баллы
                 </p>
-                <GlassInput
-                  size="lg"
+                <Input
                   name="score"
                   type="number"
                   inputMode="numeric"
                   min={0}
                   placeholder="12"
-                  className="w-full"
                 />
               </div>
               <div>
                 <p className="muted mb-2 text-xs font-semibold uppercase tracking-wide">
                   Из скольки
                 </p>
-                <GlassInput
-                  size="lg"
+                <Input
                   name="max_score"
                   type="number"
                   inputMode="numeric"
                   min={0}
                   placeholder="18"
-                  className="w-full"
                 />
               </div>
             </div>
@@ -177,27 +163,23 @@ export default function NewEventPage() {
                 <p className="muted mb-2 text-xs font-semibold uppercase tracking-wide">
                   Длительность, мин
                 </p>
-                <GlassInput
-                  size="lg"
+                <Input
                   name="duration_min"
                   type="number"
                   inputMode="numeric"
                   min={0}
                   placeholder="150"
-                  className="w-full"
                 />
               </div>
               <div>
                 <p className="muted mb-2 text-xs font-semibold uppercase tracking-wide">
                   Δ рейтинга
                 </p>
-                <GlassInput
-                  size="lg"
+                <Input
                   name="rating_delta"
                   type="number"
                   inputMode="numeric"
                   placeholder="+47"
-                  className="w-full"
                 />
               </div>
             </div>
@@ -206,12 +188,9 @@ export default function NewEventPage() {
               <p className="muted mb-2 text-xs font-semibold uppercase tracking-wide">
                 Место / команда
               </p>
-              <GlassInput
-                size="lg"
+              <Input
                 name="place"
                 placeholder="34-е место или «Команда: Алгоритмы»"
-                clearLabel="Очистить"
-                className="w-full"
               />
             </div>
 
@@ -219,14 +198,11 @@ export default function NewEventPage() {
               <p className="muted mb-2 text-xs font-semibold uppercase tracking-wide">
                 Ссылка (необязательно)
               </p>
-              <GlassInput
-                size="lg"
+              <Input
                 name="url"
                 type="url"
                 inputMode="url"
                 placeholder="https://codeforces.com/contest/1921"
-                clearLabel="Очистить ссылку"
-                className="w-full"
               />
             </div>
 
@@ -234,11 +210,10 @@ export default function NewEventPage() {
               <p className="muted mb-2 text-xs font-semibold uppercase tracking-wide">
                 Заметка (необязательно)
               </p>
-              <textarea
+              <Area
                 name="note"
                 rows={3}
                 placeholder="Что получилось, что нет, планы…"
-                className="w-full resize-none rounded-xl border border-black/10 bg-white/70 px-3 py-2.5 text-[15px] text-neutral-900 outline-none backdrop-blur-md placeholder:text-neutral-400 dark:border-white/15 dark:bg-white/10 dark:text-white"
               />
             </div>
           </form>
@@ -259,15 +234,13 @@ export default function NewEventPage() {
                 Старт запустит 5 часов реального времени. Свайп — чтобы случайно не
                 нажать.
               </p>
-              <GlassSlideToConfirm
-                size="lg"
-                fillClassName="bg-accent text-white"
+              <SlideConfirm
                 pendingLabel="Стартую"
                 successLabel="Тур идёт"
                 onConfirm={startVirtualTour}
               >
                 Свайпни, чтобы начать тур ВсОШ
-              </GlassSlideToConfirm>
+              </SlideConfirm>
               {started && (
                 <p className="text-center text-sm font-medium text-emerald-600 dark:text-emerald-400">
                   Тур запущен! Удачи 🚀
@@ -275,17 +248,17 @@ export default function NewEventPage() {
               )}
             </div>
           ) : (
-            <GlassActionButton
+            <ActionBtn
+              variant="primary"
               size="lg"
-              material="tinted"
-              className="w-full bg-accent text-white"
+              full
               pendingLabel="Сохраняю…"
               successLabel="Сохранено"
               errorLabel="Не вышло — повтори"
               onAction={() => collectAndInsert()}
             >
               Сохранить событие
-            </GlassActionButton>
+            </ActionBtn>
           )}
 
           <Link

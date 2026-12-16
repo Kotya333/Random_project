@@ -22,9 +22,9 @@
   --background: #060608;
   --foreground: #f6f2f5;
   --muted: rgba(246, 242, 245, 0.58);
-  --panel: rgba(255, 255, 255, 0.07);
-  --panel-strong: rgba(16, 10, 14, 0.78);
-  --panel-border: rgba(255, 255, 255, 0.12);
+  --panel: #121215;
+  --panel-strong: #101013;
+  --panel-border: rgba(255, 255, 255, 0.08);
   --accent: #ff2d6f;
 }
 
@@ -41,10 +41,8 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Обои под всем контентом: реальный элемент (не ::before), чтобы стекло
-   видело цвета и сетку за собой и преломляло их. Чёрное + малиновые блики. */
-/* Плоский чёрный: без цветных бликов и градиентов. Тонкая моно-сетка
-   остаётся — стеклу есть что преломлять, но читается как текстура. */
+/* Обои под всем контентом: плоский чёрный + тонкая моно-сетка,
+   без цветных бликов и градиентов. */
 .wallpaper {
   background-color: #060608;
   background-image:
@@ -60,21 +58,18 @@ body {
     );
 }
 
-/* Обычные панели — стекло только на элементах управления и маленьких виджетах. */
+/* Плоские панели: сплошной цвет, без blur — стекло убрано, чтобы
+   виджеты не тормозили (см. Telegram: просто матовые карточки). */
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
-  border-radius: 1.25rem;
-  backdrop-filter: blur(24px) saturate(1.6);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  background: #121215;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1rem;
 }
 
 .panel-strong {
-  background: var(--panel-strong);
-  border: 1px solid var(--panel-border);
-  border-radius: 1.25rem;
-  backdrop-filter: blur(28px) saturate(1.7);
-  -webkit-backdrop-filter: blur(28px) saturate(1.7);
+  background: #101013;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1rem;
 }
 
 .muted {
@@ -117,6 +112,40 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 ::selection {
   background: rgba(255, 45, 111, 0.35);
+}
+
+/* Нативный range-слайдер (вместо WebGL-версии) */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ff2d6f;
+  border: 3px solid #121215;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+.range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ff2d6f;
+  border: 3px solid #121215;
+  cursor: pointer;
+}
+.range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 /* Тонкий скроллбар */

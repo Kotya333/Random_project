@@ -18,9 +18,6 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
-      // Компоненты Liquid Glass копируются из upstream-репозитория verbatim
-      // и не редактируются (правило библиотеки) — их линт не запускаем.
-      "src/components/liquid-glass/**",
     ],
   },
 ];
