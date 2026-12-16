@@ -91,6 +91,15 @@ create policy "events_update_own" on public.events
 create policy "events_delete_own" on public.events
   for delete using (auth.uid() = user_id);
 
+-- ---------- Гранты ----------
+-- С 30.10.2026 Supabase не выдаёт права на новые таблицы автоматически:
+-- без этих строк Data API отдаёт 42501 permission denied for table.
+-- anon не получает ничего — все страницы требуют входа.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.profiles to authenticated;
+grant select, insert, update, delete on table public.problems to authenticated;
+grant select, insert, update, delete on table public.events to authenticated;
+
 -- ---------- Профиль при регистрации ----------
 -- Никнейм из user_metadata приходит при sign-up, пароль сам по себе не хранит ничего.
 create or replace function public.handle_new_user()

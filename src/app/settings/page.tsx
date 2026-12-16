@@ -299,6 +299,15 @@ export default function SettingsPage() {
                 Профиль не загрузился
                 {profileError ? `: ${profileError}` : ""} — привязка недоступна.
               </p>
+              {profileError?.includes("permission denied") && (
+                <p className="text-sm text-rose-200/90">
+                  Фикс: выполни в SQL Editor Supabase файл{" "}
+                  <code className="rounded bg-black/30 px-1.5 py-0.5">
+                    supabase/migrations/003_grants.sql
+                  </code>{" "}
+                  — и жми кнопку ниже.
+                </p>
+              )}
               <Btn size="sm" variant="ghost" onClick={() => void reload()}>
                 Загрузить профиль заново
               </Btn>
