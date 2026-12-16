@@ -2,12 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { CodeIcon } from "@hugeicons/core-free-icons";
-import { GlassActionButton, GlassButton } from "@/components/liquid-glass";
-import { GlassInput, GlassInputError } from "@/components/liquid-glass/glass-input";
-import { GlassSelect } from "@/components/liquid-glass/glass-select";
+import { ActionBtn, Area, Btn, Field, Input, Select, inputCls } from "@/components/ui";
 import { AppFrame } from "@/components/app-frame";
 import { createClient } from "@/lib/supabase/client";
 import { cfProblemUrl, parseCfRef, type CfProblemInfo } from "@/lib/cf";
@@ -136,11 +133,10 @@ export default function NewProblemPage() {
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="grow">
-              <GlassInput
-                size="lg"
+              <Input
                 value={url}
-                onValueChange={(v) => {
-                  setUrl(v);
+                onChange={(e) => {
+                  setUrl(e.target.value);
                   if (fetchState !== "idle") setFetchState("idle");
                 }}
                 onBlur={onBlurFetch}
@@ -153,19 +149,15 @@ export default function NewProblemPage() {
                 placeholder="codeforces.com/problemset/problem/1921/F"
                 aria-label="Ссылка на задачу Codeforces"
                 start={<HugeiconsIcon icon={CodeIcon} />}
-                clearLabel="Очистить ссылку"
-                className="w-full"
               />
             </div>
-            <GlassButton
+            <Btn
               size="lg"
-              material="tinted"
-              className="bg-accent text-white sm:w-auto"
               disabled={fetchState === "loading"}
               onClick={() => void fetchProblem()}
             >
               {fetchState === "loading" ? "Ищу…" : "Подтянуть"}
-            </GlassButton>
+            </Btn>
           </div>
 
           {fetchError && fetchState === "manual" && (
@@ -203,26 +195,21 @@ export default function NewProblemPage() {
 
         {/* Шаг 2: поля */}
         <div className="panel mt-3 flex flex-col gap-4 p-4">
-          <Field name="name">
-            <FieldLabel>Название</FieldLabel>
-            <GlassInput
-              size="lg"
+          <Field label="Название" htmlFor="name" hint="Без названия не сохранить">
+            <Input
+              id="name"
               name="name"
               required
               value={name}
-              onValueChange={setName}
+              onChange={(e) => setName(e.target.value)}
               placeholder="F. Shipping Spheres"
-              clearLabel="Очистить название"
-              className="w-full"
             />
-            <GlassInputError match="valueMissing">Без названия не сохранить</GlassInputError>
           </Field>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field name="rating">
-              <FieldLabel>Рейтинг (800–3500)</FieldLabel>
-              <GlassInput
-                size="lg"
+            <Field label="Рейтинг (800–3500)" htmlFor="rating">
+              <Input
+                id="rating"
                 name="rating"
                 type="number"
                 inputMode="numeric"
@@ -230,9 +217,8 @@ export default function NewProblemPage() {
                 max={3500}
                 step={100}
                 value={rating}
-                onValueChange={setRating}
+                onChange={(e) => setRating(e.target.value)}
                 placeholder="1900"
-                className="w-full"
               />
             </Field>
 
@@ -245,7 +231,7 @@ export default function NewProblemPage() {
                 name="solved_at"
                 value={solvedAt}
                 onChange={(e) => setSolvedAt(e.target.value)}
-                className="h-12 w-full rounded-xl border border-black/10 bg-white/70 px-3 text-[15px] text-neutral-900 outline-none backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white"
+                className={inputCls()}
               />
             </div>
           </div>
@@ -254,23 +240,20 @@ export default function NewProblemPage() {
             <p className="muted mb-2 text-xs font-semibold uppercase tracking-wide">
               Теги (через запятую)
             </p>
-            <GlassInput
-              size="lg"
+            <Input
               name="tags"
               value={tagsText}
-              onValueChange={setTagsText}
+              onChange={(e) => setTagsText(e.target.value)}
               placeholder="dp, graphs, trees"
-              clearLabel="Очистить теги"
-              className="w-full"
             />
           </div>
 
-          <GlassSelect
+          <Select
             label="Вердикт"
             className="w-full"
             options={verdictOptions}
             value={verdict}
-            onValueChange={(v) => v && setVerdict(v)}
+            onChange={(v) => v && setVerdict(v)}
             name="verdict"
           />
 
@@ -278,13 +261,12 @@ export default function NewProblemPage() {
             <p className="muted mb-2 text-xs font-semibold uppercase tracking-wide">
               Заметка (необязательно)
             </p>
-            <textarea
+            <Area
               name="note"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={3}
               placeholder="Идея решения, где застрял, что запомнить…"
-              className="w-full resize-none rounded-xl border border-black/10 bg-white/70 px-3 py-2.5 text-[15px] text-neutral-900 outline-none backdrop-blur-md placeholder:text-neutral-400 dark:border-white/15 dark:bg-white/10 dark:text-white"
             />
           </div>
 
@@ -294,17 +276,17 @@ export default function NewProblemPage() {
             </p>
           )}
 
-          <GlassActionButton
+          <ActionBtn
+            variant="primary"
             size="lg"
-            material="tinted"
-            className="w-full bg-accent text-white"
+            full
             pendingLabel="Сохраняю…"
             successLabel="Сохранено"
             errorLabel="Не вышло — повтори"
             onAction={save}
           >
             Сохранить в дневник
-          </GlassActionButton>
+          </ActionBtn>
         </div>
       </div>
     </AppFrame>

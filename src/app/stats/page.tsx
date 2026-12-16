@@ -19,7 +19,6 @@ import {
   FlameIcon,
   Target01Icon,
 } from "@hugeicons/core-free-icons";
-import { GlassCard } from "@/components/liquid-glass";
 import { AppFrame } from "@/components/app-frame";
 import { createClient } from "@/lib/supabase/client";
 import { useProfile } from "@/lib/use-profile";
@@ -151,32 +150,32 @@ export default function StatsPage() {
 
       {/* Сводка */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <GlassCard className="p-4">
+        <section className="panel p-4">
           <p className="muted flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide">
-            <HugeiconsIcon icon={Target01Icon} className="size-3.5 text-accent" />
+            <HugeiconsIcon icon={Target01Icon} className="size-3.5 text-white/70" />
             Всего
           </p>
           <p className="mt-1.5 text-3xl font-bold tabular-nums">{problems.length}</p>
-        </GlassCard>
-        <GlassCard className="p-4">
+        </section>
+        <section className="panel p-4">
           <p className="muted text-xs font-semibold uppercase tracking-wide">Средний</p>
-          <p className="mt-1.5 text-3xl font-bold tabular-nums text-accent">
+          <p className="mt-1.5 text-3xl font-bold tabular-nums">
             {avg ?? "—"}
           </p>
-        </GlassCard>
-        <GlassCard className="p-4">
+        </section>
+        <section className="panel p-4">
           <p className="muted text-xs font-semibold uppercase tracking-wide">Максимум</p>
-          <p className="mt-1.5 text-3xl font-bold tabular-nums text-rose-500">
+          <p className="mt-1.5 text-3xl font-bold tabular-nums">
             {max ?? "—"}
           </p>
-        </GlassCard>
-        <GlassCard className="p-4">
+        </section>
+        <section className="panel p-4">
           <p className="muted flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide">
             <HugeiconsIcon icon={FlameIcon} className="size-3.5 text-white/85" />
             Стрик
           </p>
           <p className="mt-1.5 text-3xl font-bold tabular-nums">{streak}</p>
-        </GlassCard>
+        </section>
       </div>
 
       {/* Распределение по рейтингам */}

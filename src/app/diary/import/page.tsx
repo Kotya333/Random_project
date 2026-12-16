@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { RefreshIcon, TrophyIcon } from "@hugeicons/core-free-icons";
-import { GlassActionButton, GlassTabs } from "@/components/liquid-glass";
-import { GlassInput } from "@/components/liquid-glass/glass-input";
+import { ActionBtn, Input, SegTabs } from "@/components/ui";
 import { AppFrame } from "@/components/app-frame";
 import { createClient } from "@/lib/supabase/client";
 import { useProfile } from "@/lib/use-profile";
@@ -168,11 +167,10 @@ export default function ImportPage() {
         <div className="panel mt-5 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="grow">
-              <GlassInput
-                size="lg"
+              <Input
                 value={handle}
-                onValueChange={(v) => {
-                  setHandle(v);
+                onChange={(e) => {
+                  setHandle(e.target.value);
                   setError(null);
                 }}
                 onKeyDown={(e) => {
@@ -184,21 +182,18 @@ export default function ImportPage() {
                 placeholder="tourist"
                 aria-label="Хэндл Codeforces"
                 start={<HugeiconsIcon icon={TrophyIcon} />}
-                clearLabel="Очистить хэндл"
-                className="w-full"
               />
             </div>
-            <GlassActionButton
+            <ActionBtn
+              variant="primary"
               size="lg"
-              material="tinted"
-              className="bg-accent text-white"
               pendingLabel="Гружу…"
               successLabel="Готово"
               errorLabel="Не вышло — повтори"
               onAction={fetchSubmissions}
             >
               Загрузить
-            </GlassActionButton>
+            </ActionBtn>
           </div>
 
           {error && (
@@ -209,15 +204,15 @@ export default function ImportPage() {
         {loaded && items.length > 0 && (
           <div className="panel mt-3 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <GlassTabs
-                aria-label="Фильтр"
-                size="md"
+              <SegTabs
+                ariaLabel="Фильтр"
                 value={filter}
-                onValueChange={(v) => setFilter(v as Filter)}
+                onChange={(v) => setFilter(v as Filter)}
                 options={[
                   { value: "new", label: `Новые (${items.filter((p) => !existing.has(keyOf(p))).length})` },
                   { value: "all", label: `Все (${items.length})` },
                 ]}
+                className="w-full sm:w-56"
               />
               <div className="flex gap-3">
                 <button
@@ -294,17 +289,17 @@ export default function ImportPage() {
               <span className="muted text-sm">
                 Выбрано: <b className="text-foreground">{importCount}</b>
               </span>
-              <GlassActionButton
+              <ActionBtn
+                variant="primary"
                 size="lg"
-                material="tinted"
-                className="ml-auto bg-accent text-white"
+                className="ml-auto"
                 pendingLabel="Импортирую…"
                 successLabel="Импортировано"
                 errorLabel="Не вышло — повтори"
                 onAction={doImport}
               >
                 Импортировать {importCount > 0 ? `(${importCount})` : ""}
-              </GlassActionButton>
+              </ActionBtn>
             </div>
 
             {items.length > 0 && importCount === 0 && filter === "new" && (

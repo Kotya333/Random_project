@@ -1,23 +1,26 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Delete01Icon, Search01Icon } from "@hugeicons/core-free-icons";
-import { GlassTabs } from "@/components/liquid-glass";
-import { GlassSelect } from "@/components/liquid-glass/glass-select";
-import { GlassInput } from "@/components/liquid-glass/glass-input";
-import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
+import { Btn, Input, RangeSlider, SegTabs, Select, btnClass } from "@/components/ui";
 import { AppFrame } from "@/components/app-frame";
 import { ProblemRowItem } from "@/components/problem-row";
 import { createClient } from "@/lib/supabase/client";
+import { useProfile } from "@/lib/use-profile";
+import type { ImportedProblem } from "@/lib/cf";
+import { ruAuthError } from "@/lib/ru-auth-error";
 import type { ProblemRow } from "@/lib/types";
 import { VERDICTS } from "@/lib/types";
 
 type Period = "all" | "week" | "month";
 
 export default function DiaryPage() {
+  const router = useRouter();
   const supabase = createClient();
+  const { profile, loading: profileLoading } = useProfile();
   const [problems, setProblems] = useState<ProblemRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -26,6 +29,9 @@ export default function DiaryPage() {
   const [verdict, setVerdict] = useState<string | null>(null);
   const [minRating, setMinRating] = useState(800);
   const [query, setQuery] = useState("");
+
+  const [cfBusy, setCfBusy] = useState(false);
+  const [cfNote, setCfNote] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const {
@@ -56,6 +62,69 @@ export default function DiaryPage() {
     },
     [supabase]
   );
+
+  /** Подгрузить ВСЕ решённые задачи с хэндла, заданного в профиле.
+   *  Дубли (по contest/index) пропускаются — добавляются только новые. */
+  async function loadAllFromCf() {
+    const h = profile?.cf_handle;
+    if (!h) return;
+    setCfBusy(true);
+    setCfNote(null);
+    try {
+      const res = await fetch(`/api/cf/status?handle=${encodeURIComponent(h)}&count=2000`);
+      const data = await res.json();
+      if (!res.ok) {
+        setCfNote(ruAuthError(String(data.error ?? "Не удалось получить посылки")));
+        return;
+      }
+      const items = data.problems as ImportedProblem[];
+      const have = new Set(
+        problems
+          .filter((p) => p.contest_id && p.problem_index)
+          .map((p) => `${p.contest_id}/${p.problem_index}`)
+      );
+      const fresh = items.filter((p) => !have.has(`${p.contestId}/${p.index}`));
+      if (fresh.length === 0) {
+        setCfNote("Все решения с Codeforces уже в дневнике.");
+        return;
+      }
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        router.push("/login");
+        return;
+      }
+      const rows = fresh.map((p) => ({
+        user_id: user.id,
+        source: "codeforces",
+        contest_id: p.contestId,
+        problem_index: p.index,
+        name: p.name,
+        rating: p.rating,
+        tags: p.tags,
+        verdict: "OK",
+        url: p.url,
+        solved_at: p.solvedAt,
+        note: null,
+        imported: true,
+      }));
+      const { data: inserted, error } = await supabase
+        .from("problems")
+        .insert(rows)
+        .select();
+      if (error) {
+        setCfNote(error.message);
+        return;
+      }
+      setProblems((prev) => [...((inserted as ProblemRow[]) ?? []), ...prev]);
+      setCfNote(`Добавлено задач: ${fresh.length} ✓`);
+    } catch {
+      setCfNote("Сеть недоступна — попробуй позже");
+    } finally {
+      setCfBusy(false);
+    }
+  }
 
   /** Задачи выбранного источника: «Мои» — только ручные (стрик/цель),
    *  «CF импорт» — подтянутые по хэндлу (учитываются в статистике). */
@@ -91,6 +160,9 @@ export default function DiaryPage() {
     []
   );
 
+  const mineCount = problems.filter((p) => !p.imported).length;
+  const cfCount = problems.length - mineCount;
+
   return (
     <AppFrame>
       <div className="mb-5 flex items-end justify-between gap-3">
@@ -100,72 +172,95 @@ export default function DiaryPage() {
             {loading ? "Загрузка…" : `${filtered.length} из ${bySource.length} задач`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Link
-            href="/diary/import"
-            className="rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-2 text-sm font-semibold text-foreground shadow-sm active:scale-95"
-          >
-            ⇄ Импорт CF
-          </Link>
-          <Link
-            href="/diary/new"
-            className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-md shadow-accent/30 active:scale-95"
-          >
-            + Записать
-          </Link>
-        </div>
+        <Link
+          href="/diary/new"
+          className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-md shadow-accent/30 active:scale-95"
+        >
+          + Записать
+        </Link>
       </div>
 
+      {/* Источник задач */}
+      <SegTabs
+        ariaLabel="Источник задач"
+        value={source}
+        onChange={(v) => setSource(v as "mine" | "cf" | "all")}
+        options={[
+          { value: "mine", label: `Мои (${mineCount})` },
+          { value: "cf", label: `CF импорт (${cfCount})` },
+          { value: "all", label: "Все" },
+        ]}
+      />
+
+      {/* Подгрузка с Codeforces — прямо из вкладки */}
+      {source === "cf" && (
+        <div className="panel mt-3 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">Задачи с Codeforces</p>
+            <p className="muted mt-0.5 truncate text-xs">
+              {profileLoading
+                ? "Загружаю профиль…"
+                : profile?.cf_handle
+                  ? `Хэндл из профиля: ${profile.cf_handle}`
+                  : "Хэндл ещё не привязан — привяжи его в профиле"}
+            </p>
+          </div>
+          {!profileLoading &&
+            (profile?.cf_handle ? (
+              <Btn size="md" disabled={cfBusy} onClick={() => void loadAllFromCf()}>
+                {cfBusy ? "Гружу…" : "Подгрузить все задачи"}
+              </Btn>
+            ) : (
+              <Link href="/settings" className={btnClass({ size: "md" })}>
+                Привязать хэндл
+              </Link>
+            ))}
+          <Link href="/diary/import" className={btnClass({ variant: "ghost", size: "md" })}>
+            Выбрать вручную
+          </Link>
+        </div>
+      )}
+      {source === "cf" && cfNote && (
+        <p className="mt-3 text-sm font-medium text-white/70">{cfNote}</p>
+      )}
+
       {/* Фильтры */}
-      <div className="panel mb-4 flex flex-col gap-4 p-4">
-        <GlassTabs
-          aria-label="Источник задач"
-          size="md"
-          value={source}
-          onValueChange={(v) => setSource(v as "mine" | "cf" | "all")}
-          options={[
-            { value: "mine", label: `Мои (${problems.filter((p) => !p.imported).length})` },
-            { value: "cf", label: `CF импорт (${problems.filter((p) => p.imported).length})` },
-            { value: "all", label: "Все" },
-          ]}
-        />
+      <div className="panel mt-3 flex flex-col gap-4 p-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="grow">
-            <GlassInput
-              size="lg"
+            <Input
               value={query}
-              onValueChange={setQuery}
+              onChange={(e) => setQuery(e.target.value)}
               placeholder="Поиск по названию…"
               aria-label="Поиск по названию"
               start={<HugeiconsIcon icon={Search01Icon} />}
-              clearLabel="Очистить поиск"
               className="w-full"
             />
           </div>
-          <GlassSelect
+          <Select
             label="Вердикт"
             className="w-full sm:w-56"
             options={verdictOptions}
             value={verdict ?? "__all"}
-            onValueChange={(v) => setVerdict(v === "__all" ? null : v)}
+            onChange={(v) => setVerdict(v === "__all" ? null : v)}
           />
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="muted mb-2 text-xs font-semibold uppercase tracking-wide">
+          <div className="w-full sm:w-auto">
+            <p className="muted mb-2 text-xs font-semibold tracking-wide uppercase">
               Период
             </p>
-            <GlassTabs
-              aria-label="Период"
-              size="md"
+            <SegTabs
+              ariaLabel="Период"
               value={period}
-              onValueChange={(v) => setPeriod(v as Period)}
+              onChange={(v) => setPeriod(v as Period)}
               options={[
                 { value: "all", label: "Всё" },
                 { value: "week", label: "Неделя" },
                 { value: "month", label: "Месяц" },
               ]}
+              className="sm:w-64"
             />
           </div>
 
@@ -177,23 +272,22 @@ export default function DiaryPage() {
               step={100}
               value={minRating}
               onChange={setMinRating}
-              color="#ff2d6f"
             />
           </div>
         </div>
       </div>
 
       {/* Список */}
-      <div className="panel overflow-hidden p-0">
+      <div className="panel mt-3 overflow-hidden p-0">
         {loading ? (
           <p className="muted px-4 py-8 text-center text-sm">Загружаю задачи…</p>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
             <p className="muted text-sm">
               {problems.length === 0
-                ? "Дневник пуст. Запиши решённую задачу — по ссылке с Codeforces всё подтянется само."
+                ? "Дневник пуст. Запиши решённую задачу — или подгрузи все с Codeforces во вкладке «CF импорт»."
                 : source === "cf"
-                  ? "Импортированных задач нет — загрузи их с Codeforces по хэндлу."
+                  ? "Импортированных задач нет — нажми «Подгрузить все задачи» выше."
                   : "Под фильтры ничего не подошло — попробуй ослабить условия."}
             </p>
             {problems.length === 0 && (

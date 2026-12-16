@@ -11,7 +11,7 @@ import {
   Target01Icon,
   TrophyIcon,
 } from "@hugeicons/core-free-icons";
-import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { btnClass } from "@/components/ui";
 import { AppFrame } from "@/components/app-frame";
 import { ProblemRowItem } from "@/components/problem-row";
 import { Heatmap } from "@/components/heatmap";
@@ -162,9 +162,9 @@ export default function DashboardPage() {
 
       {!loading && (
         <>
-          {/* Главные виджеты на стекле */}
+          {/* Главные виджеты */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <GlassCard className="flex items-center gap-4 p-4 sm:col-span-1">
+            <section className="panel flex items-center gap-4 p-4 sm:col-span-1">
               <Ring value={goal ? manual.length / goal : 0}>
                 {manual.length}
                 <span className="block text-[10px] font-medium opacity-60">из {goal}</span>
@@ -179,9 +179,9 @@ export default function DashboardPage() {
                   <br />всего в дневнике
                 </p>
               </div>
-            </GlassCard>
+            </section>
 
-            <GlassCard className="flex flex-col justify-center p-4">
+            <section className="panel flex flex-col justify-center p-4">
               <p className="flex items-center gap-2 text-3xl font-bold tabular-nums">
                 <HugeiconsIcon
                   icon={FlameIcon}
@@ -192,15 +192,15 @@ export default function DashboardPage() {
               <p className="muted mt-1 text-xs font-medium">
                 {streak === 1 ? "день подряд" : "дней подряд"} · стрик
               </p>
-            </GlassCard>
+            </section>
 
-            <GlassCard className="flex flex-col justify-center p-4">
+            <section className="panel flex flex-col justify-center p-4">
               <p className="text-3xl font-bold tabular-nums">
                 {week}
                 <span className="ml-1.5 text-base font-medium opacity-50">за 7 дней</span>
               </p>
               <p className="muted mt-1 text-xs font-medium">решено задач</p>
-            </GlassCard>
+            </section>
           </div>
 
           {/* Активность по дням */}
@@ -241,9 +241,9 @@ export default function DashboardPage() {
                     Пока пусто. Запиши первую решённую задачу — она подтянется по ссылке
                     с Codeforces.
                   </p>
-                  <GlassButton asChild size="md" material="tinted" className="bg-accent text-white">
-                    <Link href="/diary/new">Добавить задачу</Link>
-                  </GlassButton>
+                  <Link href="/diary/new" className={btnClass({ size: "md" })}>
+                    Добавить задачу
+                  </Link>
                 </div>
               ) : (
                 <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">

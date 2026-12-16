@@ -8,10 +8,7 @@ import {
   ArrowRight01Icon,
   TrophyIcon,
 } from "@hugeicons/core-free-icons";
-import {
-  GlassButton,
-  GlassSlideToConfirm,
-} from "@/components/liquid-glass";
+import { SlideConfirm, btnClass } from "@/components/ui";
 import { AppFrame } from "@/components/app-frame";
 import { createClient } from "@/lib/supabase/client";
 import type { EventRow } from "@/lib/types";
@@ -47,15 +44,14 @@ function TourBanner({
         </span>
       </div>
       <div className="mt-4">
-        <GlassSlideToConfirm
-          size="md"
-          fillClassName="bg-emerald-600 text-white"
+        <SlideConfirm
+          tone="emerald"
           pendingLabel="Завершаю"
           successLabel="Тур завершён"
           onConfirm={onFinish}
         >
           Свайпни, чтобы завершить тур досрочно
-        </GlassSlideToConfirm>
+        </SlideConfirm>
       </div>
     </div>
   );
@@ -127,14 +123,9 @@ export default function ContestsPage() {
             Здесь будут туры Codeforces, демки, личные и командные олимпиады.
             Можно запустить 5-часовой виртуальный тур ВсОШ — свайп подтвердит старт.
           </p>
-          <GlassButton
-            asChild
-            size="md"
-            material="tinted"
-            className="bg-accent text-white"
-          >
-            <Link href="/contests/new">Создать событие</Link>
-          </GlassButton>
+          <Link href="/contests/new" className={btnClass({ size: "md" })}>
+            Создать событие
+          </Link>
         </div>
       )}
 
